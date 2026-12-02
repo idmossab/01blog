@@ -1,35 +1,41 @@
-<div class="list-group-item blog-card" (click)="onOpen()">
-  <div class="blog-main" [class.with-thumb]="hasRenderableThumbnail()" [class.without-thumb]="!hasRenderableThumbnail()">
-    <div class="blog-text">
-      <div class="blog-meta-row">
-        <span class="blog-author-avatar">{{ getAuthorInitials() }}</span>
-        <span class="blog-author">{{ authorName }}</span>
-        <span class="dot">•</span>
-        <span>{{ dateLabel }}</span>
-      </div>
-      <div class="blog-title">{{ blog.title }}</div>
-      <div class="blog-excerpt">{{ blog.content }}</div>
-      <div class="blog-actions" *ngIf="showEngagementActions || showOwnerActions">
-        <button class="action-btn" *ngIf="showEngagementActions" type="button" (click)="onLike($event)" [class.liked]="liked">
-          Like ({{ likeCount }})
+<article class="blog-card" (click)="onOpen()">
+  <header class="blog-meta-row">
+    <span class="ob-avatar blog-author-avatar">{{ getAuthorInitials() }}</span>
+    <span class="blog-author">{{ authorName }}</span>
+    <span class="dot">·</span>
+    <span class="blog-date">{{ dateLabel }}</span>
+
+    <!-- "..." menu only when the card already has owner actions (Edit / Delete) -->
+    <details class="card-menu" *ngIf="showOwnerActions" (click)="$event.stopPropagation()">
+      <summary aria-label="Post actions"><i class="bi bi-three-dots"></i></summary>
+      <div class="card-menu-list">
+        <button class="card-menu-item owner-edit-btn" type="button" (click)="onEdit($event)">
+          <i class="bi bi-pencil"></i>Edit
         </button>
-        <button class="action-btn" *ngIf="showEngagementActions" type="button" (click)="onComment($event)">
-          Comments ({{ commentCount }})
-        </button>
-        <button class="action-btn owner-edit-btn" *ngIf="showOwnerActions" type="button" (click)="onEdit($event)">
-          Edit
-        </button>
-        <button class="action-btn owner-delete-btn" *ngIf="showOwnerActions" type="button" (click)="onDelete($event)">
-          Delete
+        <button class="card-menu-item owner-delete-btn" type="button" (click)="onDelete($event)">
+          <i class="bi bi-trash"></i>Delete
         </button>
       </div>
-    </div>
-    <div class="blog-thumb" *ngIf="hasRenderableThumbnail() && thumbnail as thumb">
-      <img *ngIf="thumb.mediaType?.startsWith('image')" [src]="thumb.url" alt="thumbnail" />
-      <div class="video-thumb" *ngIf="thumb.mediaType?.startsWith('video')">
-        <video [src]="thumb.url" muted playsinline></video>
-        <div class="play-badge">▶</div>
-      </div>
+    </details>
+  </header>
+
+  <h3 class="blog-title">{{ blog.title }}</h3>
+  <div class="blog-excerpt">{{ blog.content }}</div>
+
+  <div class="blog-thumb" *ngIf="hasRenderableThumbnail() && thumbnail as thumb">
+    <img *ngIf="thumb.mediaType?.startsWith('image')" [src]="thumb.url" alt="thumbnail" />
+    <div class="video-thumb" *ngIf="thumb.mediaType?.startsWith('video')">
+      <video [src]="thumb.url" muted playsinline></video>
+      <div class="play-badge"><i class="bi bi-play-fill"></i></div>
     </div>
   </div>
-</div>
+
+  <footer class="blog-actions" *ngIf="showEngagementActions">
+    <button class="action-btn like-btn" type="button" (click)="onLike($event)" [class.liked]="liked" aria-label="Like">
+      <i class="bi" [class.bi-heart]="!liked" [class.bi-heart-fill]="liked"></i>{{ likeCount }}
+    </button>
+    <button class="action-btn" type="button" (click)="onComment($event)">
+      <i class="bi bi-chat"></i>{{ commentCount }} comments
+    </button>
+  </footer>
+</article>

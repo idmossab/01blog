@@ -7,7 +7,7 @@
   --ob-green-darker: #166534;
   --ob-green-tint: #dcfce7;
   --ob-green-soft: #f0f9f2;
-  --ob-bg: #f6f6f4;
+  --ob-bg: #f7f6f3;
   --ob-surface: #ffffff;
   --ob-surface-muted: #f3f4f6;
   --ob-text: #111827;
@@ -22,7 +22,11 @@
   --ob-shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
   --ob-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 4px 12px rgba(17, 24, 39, 0.04);
 
-  --ob-navbar-height: 76px;
+  --ob-navbar-height: 80px;
+  --ob-page-width: 1480px; /* wide 3-column layout, shared by navbar and pages */
+  --ob-page-pad: 2.25rem;
+  --ob-publish: #2f9e6e;
+  --ob-publish-dark: #278a5f;
   --ob-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* Bootstrap theme mapping */
@@ -45,7 +49,8 @@
 }
 
 body {
-  background: var(--ob-bg);
+  background: var(--ob-bg) none;
+  min-height: 100vh;
   color: var(--ob-text);
   font-family: var(--ob-font);
   -webkit-font-smoothing: antialiased;

@@ -1,27 +1,30 @@
-<div class="sidebar-card">
+<div class="ob-card sidebar-card">
   <div class="sidebar-header">
-    <h6>Who to follow</h6>
-    <input
-      class="form-control form-control-sm"
-      type="text"
-      placeholder="Search users"
-      [formControl]="searchControl"
-    />
+    <h2 class="sidebar-title">Who to follow</h2>
+    <div class="search-wrap">
+      <i class="bi bi-search"></i>
+      <input
+        class="form-control ob-search"
+        type="text"
+        placeholder="Search users"
+        [formControl]="searchControl"
+      />
+    </div>
   </div>
 
   <div class="sidebar-list" #scrollContainer>
-    <div class="text-muted small px-2" *ngIf="loading">Loading...</div>
+    <div class="state-text" *ngIf="loading">Loading...</div>
 
     <div class="user-row" *ngFor="let user of displayedUsers">
       <button class="user-info user-link" type="button" (click)="openUserProfile(user.userId)">
-        <div class="avatar">{{ user.firstName[0] }}{{ user.lastName[0] }}</div>
-        <div>
+        <div class="ob-avatar avatar">{{ user.firstName[0] }}{{ user.lastName[0] }}</div>
+        <div class="min-w-0">
           <div class="name">{{ user.firstName }} {{ user.lastName }}</div>
           <div class="handle">@{{ user.userName }}</div>
         </div>
       </button>
       <button
-        class="btn btn-sm btn-outline-dark"
+        class="btn btn-sm btn-outline-dark follow-btn"
         type="button"
         [disabled]="followLoadingIds.has(user.userId)"
         (click)="follow(user.userId)"
@@ -30,11 +33,11 @@
       </button>
     </div>
 
-    <div class="text-muted small px-2" *ngIf="!loading && !displayedUsers.length">
+    <div class="state-text" *ngIf="!loading && !displayedUsers.length">
       No suggestions.
     </div>
-    <div class="text-muted small px-2" *ngIf="loadingMore">Loading more...</div>
-    <div class="text-muted small px-2" *ngIf="endReached && displayedUsers.length">
+    <div class="state-text" *ngIf="loadingMore">Loading more...</div>
+    <div class="state-text" *ngIf="endReached && displayedUsers.length">
       You’re all caught up.
     </div>
   </div>

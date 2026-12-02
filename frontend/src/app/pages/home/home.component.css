@@ -2,49 +2,114 @@
   display: block;
 }
 
-.media-grid {
+.home-page {
+  max-width: var(--ob-page-width);
+  margin: 0 auto;
+  padding: 4.5rem var(--ob-page-pad) 3rem;
+}
+
+.home-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(300px, 360px) minmax(0, 1fr) minmax(280px, 355px);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.ob-card {
+  padding: 1.6rem 1.4rem;
+}
+
+.col-title {
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.col-subtitle {
+  color: #4b5563;
+  margin: 0.15rem 0 1.6rem;
+}
+
+/* ---------- composer ---------- */
+.content-input {
+  min-height: 170px;
+  resize: vertical;
+}
+
+.char-count {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--ob-text-muted);
+}
+
+.media-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.media-limit {
+  font-size: 0.875rem;
+  color: var(--ob-text-muted);
+}
+
+.add-tile {
+  width: 100%;
+  min-height: 155px;
+  border: 1.5px dashed #c4c8ce;
+  border-radius: var(--ob-radius);
+  background: var(--ob-surface);
+  color: var(--ob-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.add-tile:hover {
+  border-color: var(--ob-publish);
+  background: var(--ob-green-soft);
+}
+
+.add-tile .bi {
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--ob-publish);
+  margin-bottom: 4px;
+}
+
+.add-title {
+  font-weight: 700;
+}
+
+.add-hint {
+  font-size: 0.9rem;
+  color: #4b5563;
+}
+
+.add-hint u {
+  color: var(--ob-publish);
+  text-underline-offset: 3px;
+}
+
+.media-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 10px;
 }
 
 .media-tile {
   position: relative;
-  border-radius: 12px;
+  aspect-ratio: 1;
+  border-radius: var(--ob-radius);
   overflow: hidden;
-  border: 1px solid #e3e6ea;
-  background: #f7f8fa;
-  min-height: 140px;
-}
-
-.add-tile {
-  border: 2px dashed #9aa3ad;
-  background: linear-gradient(135deg, #f8fafc 0%, #eef2f7 100%);
-  color: #27313b;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 6px;
-  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
-}
-
-.add-tile:hover {
-  transform: translateY(-2px);
-  border-color: #4a5568;
-  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.12);
-}
-
-.add-tile .plus {
-  font-size: 36px;
-  line-height: 1;
-  font-weight: 600;
-}
-
-.add-tile .label {
-  font-size: 13px;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
+  border: 1px solid var(--ob-border);
+  background: var(--ob-surface-muted);
 }
 
 .preview-tile img,
@@ -57,36 +122,102 @@
 
 .remove-btn {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 5px;
+  right: 5px;
+  width: 24px;
+  height: 24px;
   border: none;
-  background: rgba(0, 0, 0, 0.6);
+  border-radius: 50%;
+  background: rgba(17, 24, 39, 0.65);
   color: #fff;
-  font-size: 12px;
-  padding: 4px 8px;
-  border-radius: 999px;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .remove-btn:hover {
-  background: rgba(0, 0, 0, 0.8);
+  background: rgba(17, 24, 39, 0.85);
 }
 
+.publish-btn {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--ob-publish);
+  --bs-btn-border-color: var(--ob-publish);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--ob-publish-dark);
+  --bs-btn-hover-border-color: var(--ob-publish-dark);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--ob-publish-dark);
+  --bs-btn-active-border-color: var(--ob-publish-dark);
+  /* clearly "off": grey, not a faded green */
+  --bs-btn-disabled-color: #9ca3af;
+  --bs-btn-disabled-bg: #e5e7eb;
+  --bs-btn-disabled-border-color: #e5e7eb;
+  --bs-btn-disabled-opacity: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0.8rem 1.25rem;
+  font-size: 1.05rem;
+}
+
+.publish-btn:disabled {
+  cursor: not-allowed;
+  pointer-events: auto;
+}
+
+/* ---------- feed ---------- */
+.feed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--ob-text-muted);
+  padding: 2.5rem 1rem;
+  border: 1px dashed var(--ob-border);
+  border-radius: var(--ob-radius-lg);
+}
+
+.empty-state .bi {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+/* ---------- sidebar ---------- */
+.side-col {
+  position: sticky;
+  top: calc(var(--ob-navbar-height) + 1.25rem);
+}
+
+/* ---------- confirm dialog ---------- */
 .confirm-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(17, 24, 39, 0.35);
   display: grid;
   place-items: center;
   padding: 16px;
-  z-index: 1000;
+  z-index: 1030;
 }
 
 .confirm-card {
   width: min(420px, 100%);
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 14px;
-  padding: 16px;
+  background: var(--ob-surface);
+  border: 1px solid var(--ob-border);
+  border-radius: var(--ob-radius-lg);
+  box-shadow: 0 16px 40px rgba(17, 24, 39, 0.16);
+  padding: 1.5rem;
+}
+
+.confirm-card h6 {
+  font-size: 1.1rem;
+  font-weight: 700;
 }
 
 .confirm-actions {
@@ -95,34 +226,33 @@
   gap: 8px;
 }
 
-@media (max-width: 768px) {
-  .media-grid {
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    gap: 10px;
+.confirm-actions .publish-btn {
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1199.98px) {
+  .home-grid {
+    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
   }
 
-  .media-tile {
-    min-height: 120px;
+  .side-col {
+    grid-column: 1 / -1;
+    position: static;
   }
 }
 
-@media (max-width: 480px) {
-  .media-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+@media (max-width: 767.98px) {
+  .home-page {
+    padding: 1.5rem 1rem 2rem;
   }
 
-  .media-tile {
-    min-height: 110px;
-    border-radius: 10px;
+  .home-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .add-tile .plus {
-    font-size: 28px;
-  }
-
-  .add-tile .label {
-    font-size: 11px;
-    letter-spacing: 0.2px;
+  .col-title {
+    font-size: 1.5rem;
   }
 }

@@ -1,95 +1,106 @@
-<div class="container py-4">
-  <div class="row g-4">
-    <div class="col-lg-4">
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <h5 class="card-title">Create a blog</h5>
-          <div class="mb-2">
-            <label class="form-label">Title</label>
-            <input class="form-control" type="text" [(ngModel)]="newBlog.title" />
-          </div>
-          <div class="mb-2">
-            <label class="form-label">Content</label>
-            <textarea class="form-control" rows="4" maxlength="1000" [(ngModel)]="newBlog.content"></textarea>
-            <div class="text-muted small mt-1">{{ (newBlog.content || '').length }}/{{ maxBlogContentLength }}</div>
-          </div>
-          <div class="mb-2">
-            <label class="form-label">Upload images or video (max 5)</label>
-            <input
-              class="d-none"
-              type="file"
-              multiple
-              accept="image/*,video/*"
-              #mediaInput
-              (change)="onMediaChange($event)"
-            />
-          </div>
-          <div class="mb-3">
-            <div class="media-grid">
-              <button class="media-tile add-tile" type="button" (click)="triggerMediaPicker()">
-                <div class="plus">+</div>
-                <div class="label">Add media</div>
-              </button>
+<div class="home-page">
+  <div class="home-grid">
+    <!-- create -->
+    <section class="ob-card composer">
+      <h2 class="col-title">Create a blog</h2>
+      <p class="col-subtitle">Share something you learned.</p>
 
-              <div class="media-tile preview-tile" *ngFor="let media of mediaPreviews; let i = index">
-                <img *ngIf="media.kind === 'image'" [src]="media.url" alt="preview" (error)="onPreviewError(i)" />
-                <video *ngIf="media.kind === 'video'" [src]="media.url" muted controls (error)="onPreviewError(i)"></video>
-                <button class="remove-btn" type="button" (click)="removeMedia(i)">Remove</button>
-              </div>
-            </div>
-            <div class="text-muted small mt-2" *ngIf="mediaPreviews.length">
-              Total size: {{ totalMediaSize | number }} bytes
-            </div>
-          </div>
-          <button class="btn btn-dark w-100" (click)="createBlog()" [disabled]="!hasRequiredText()">Publish</button>
-          <div class="alert alert-danger mt-3" *ngIf="error">{{ error }}</div>
-        </div>
+      <div class="mb-3">
+        <label class="form-label">Title</label>
+        <input class="form-control" type="text" placeholder="Give your post a title" [(ngModel)]="newBlog.title" />
       </div>
-    </div>
+      <div class="mb-3">
+        <label class="form-label">Content</label>
+        <textarea
+          class="form-control content-input"
+          rows="6"
+          maxlength="1000"
+          placeholder="What would you like to share?"
+          [(ngModel)]="newBlog.content"
+        ></textarea>
+        <div class="char-count">{{ (newBlog.content || '').length }}/{{ maxBlogContentLength }}</div>
+      </div>
+      <div class="media-label-row">
+        <label class="form-label mb-0">Images or video</label>
+        <span class="media-limit">Up to 5 files</span>
+        <input
+          class="d-none"
+          type="file"
+          multiple
+          accept="image/*,video/*"
+          #mediaInput
+          (change)="onMediaChange($event)"
+        />
+      </div>
+      <div class="mb-4">
+        <button class="add-tile" type="button" (click)="triggerMediaPicker()">
+          <i class="bi bi-cloud-arrow-up"></i>
+          <span class="add-title">Add media</span>
+          <span class="add-hint">Click to <u>browse</u> files</span>
+        </button>
 
-    <div class="col-lg-5">
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <div class="d-flex align-items-center justify-content-between mb-2">
-            <h5 class="card-title mb-0">My blogs</h5>
-          </div>
-
-          <div class="list-group">
-            <app-blog-card
-              *ngFor="let blog of blogs"
-              [blog]="blog"
-              [authorName]="getAuthorName(blog)"
-              [thumbnail]="thumbnailByBlog[blog.idBlog || 0] || null"
-              [liked]="!!likedByBlog[blog.idBlog || 0]"
-              [likeCount]="likeCountByBlog[blog.idBlog || 0] ?? blog.likeCount ?? 0"
-              [commentCount]="blog.commentCount || 0"
-              [dateLabel]="formatRelative(blog.createdAt)"
-              (open)="openDetails(blog.idBlog)"
-              (like)="openDetails(blog.idBlog)"
-              (comment)="openDetails(blog.idBlog)"
-            ></app-blog-card>
-            <div class="text-muted" *ngIf="!blogs.length && !loading">No blogs yet.</div>
+        <div class="media-grid" *ngIf="mediaPreviews.length">
+          <div class="media-tile preview-tile" *ngFor="let media of mediaPreviews; let i = index">
+            <img *ngIf="media.kind === 'image'" [src]="media.url" alt="preview" (error)="onPreviewError(i)" />
+            <video *ngIf="media.kind === 'video'" [src]="media.url" muted controls (error)="onPreviewError(i)"></video>
+            <button class="remove-btn" type="button" (click)="removeMedia(i)" aria-label="Remove">
+              <i class="bi bi-x-lg"></i>
+            </button>
           </div>
         </div>
+        <div class="text-muted small mt-2" *ngIf="mediaPreviews.length">
+          Total size: {{ totalMediaSize | number }} bytes
+        </div>
       </div>
-    </div>
+      <button class="btn publish-btn w-100" (click)="createBlog()" [disabled]="!hasRequiredText()">
+        Publish<i class="bi bi-arrow-right"></i>
+      </button>
+      <div class="alert alert-danger mt-3 mb-0" *ngIf="error">{{ error }}</div>
+    </section>
 
-    <div class="col-lg-3">
+    <!-- feed -->
+    <section class="ob-card feed-col">
+      <h2 class="col-title">My blogs</h2>
+      <p class="col-subtitle">Your latest stories and updates</p>
+
+      <div class="feed-list">
+        <app-blog-card
+          *ngFor="let blog of blogs"
+          [blog]="blog"
+          [authorName]="getAuthorName(blog)"
+          [thumbnail]="thumbnailByBlog[blog.idBlog || 0] || null"
+          [liked]="!!likedByBlog[blog.idBlog || 0]"
+          [likeCount]="likeCountByBlog[blog.idBlog || 0] ?? blog.likeCount ?? 0"
+          [commentCount]="blog.commentCount || 0"
+          [dateLabel]="formatRelative(blog.createdAt)"
+          (open)="openDetails(blog.idBlog)"
+          (like)="openDetails(blog.idBlog)"
+          (comment)="openDetails(blog.idBlog)"
+        ></app-blog-card>
+        <div class="empty-state" *ngIf="!blogs.length && !loading">
+          <i class="bi bi-journal-text"></i>
+          <div>No blogs yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- sidebar -->
+    <aside class="side-col">
       <app-right-sidebar></app-right-sidebar>
-    </div>
+    </aside>
   </div>
 </div>
 
 <div class="confirm-overlay" *ngIf="createConfirmOpen">
-  <div class="confirm-card shadow-sm">
+  <div class="confirm-card">
     <h6 class="mb-2">Publish this post?</h6>
     <p class="text-muted mb-3">Your post will be visible in the feed.</p>
     <div class="confirm-actions">
-      <button class="btn btn-dark" type="button" (click)="confirmCreateBlog()" [disabled]="createSubmitting">
-        {{ createSubmitting ? 'Publishing...' : 'Yes, publish' }}
-      </button>
       <button class="btn btn-outline-secondary" type="button" (click)="closeCreateConfirm()" [disabled]="createSubmitting">
         Cancel
+      </button>
+      <button class="btn publish-btn" type="button" (click)="confirmCreateBlog()" [disabled]="createSubmitting">
+        {{ createSubmitting ? 'Publishing...' : 'Yes, publish' }}
       </button>
     </div>
   </div>

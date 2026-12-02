@@ -1,50 +1,62 @@
-<nav class="navbar navbar-expand-lg bg-white border rounded-3 shadow-sm mb-4 px-3" (click)="closeNotifications()">
-  <div class="nav-left d-flex align-items-center gap-2">
-    <a class="navbar-brand fw-bold mb-0 text-decoration-none" routerLink="/home">01Blog</a>
-  </div>
-  <div class="nav-user ms-auto d-flex align-items-center gap-3 flex-wrap" *ngIf="user">
-    <div class="notif-wrap" (click)="$event.stopPropagation()">
-      <button class="btn btn-outline-secondary btn-sm notif-btn" type="button" (click)="toggleNotifications($event)">
-        Notifications
-        <span class="notif-badge" *ngIf="unreadCount > 0">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
-      </button>
+<nav class="navbar ob-navbar p-0" (click)="closeNotifications()">
+  <div class="nav-inner">
+    <div class="nav-left d-flex align-items-center gap-2">
+      <a class="navbar-brand ob-logo mb-0" routerLink="/home"><span class="ob-logo-accent">01</span>Blog</a>
+    </div>
 
-      <div class="notif-panel shadow-sm" *ngIf="notificationsOpen">
-        <div class="notif-head">
-          <strong>Notifications</strong>
-          <button class="btn btn-link btn-sm p-0" type="button" (click)="markAllRead($event)">Mark all read</button>
-        </div>
+    <div class="nav-user ms-auto d-flex align-items-center" *ngIf="user">
+      <a class="nav-link-text" *ngIf="user?.role === 'ADMIN'" routerLink="/dashboard">
+        <i class="bi bi-speedometer2"></i><span class="label">Dashboard</span>
+      </a>
 
-        <div class="notif-state" *ngIf="notificationsLoading">Loading...</div>
-        <div class="notif-state text-danger" *ngIf="!notificationsLoading && notificationsError">{{ notificationsError }}</div>
+      <div class="notif-wrap" (click)="$event.stopPropagation()">
+        <button class="icon-btn notif-btn" type="button" (click)="toggleNotifications($event)" title="Notifications" aria-label="Notifications">
+          <i class="bi bi-bell"></i>
+          <span class="notif-badge" *ngIf="unreadCount > 0">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+        </button>
 
-        <div class="notif-list" *ngIf="!notificationsLoading && !notificationsError">
-          <div
-            class="notif-item"
-            *ngFor="let item of notifications"
-            [class.unread]="!item.read"
-            (click)="openNotification(item, $event)"
-          >
-            <div class="notif-message">{{ item.message }}</div>
-            <div class="notif-meta">
-              <small class="text-muted">{{ relativeTime(item.createdAt) }}</small>
-              <button
-                class="btn btn-link btn-sm p-0 notif-toggle"
-                type="button"
-                (click)="toggleNotificationRead(item, !item.read, $event)"
-              >
-                {{ item.read ? 'Mark unread' : 'Mark read' }}
-              </button>
-            </div>
+        <div class="notif-panel" *ngIf="notificationsOpen">
+          <div class="notif-head">
+            <strong>Notifications</strong>
+            <button class="btn btn-link btn-sm p-0" type="button" (click)="markAllRead($event)">
+              <i class="bi bi-check2-all me-1"></i>Mark all read
+            </button>
           </div>
-          <div class="notif-state" *ngIf="!notifications.length">No notifications yet.</div>
+
+          <div class="notif-state" *ngIf="notificationsLoading">Loading...</div>
+          <div class="notif-state text-danger" *ngIf="!notificationsLoading && notificationsError">{{ notificationsError }}</div>
+
+          <div class="notif-list" *ngIf="!notificationsLoading && !notificationsError">
+            <div
+              class="notif-item"
+              *ngFor="let item of notifications"
+              [class.unread]="!item.read"
+              (click)="openNotification(item, $event)"
+            >
+              <div class="notif-message">{{ item.message }}</div>
+              <div class="notif-meta">
+                <small class="text-muted">{{ relativeTime(item.createdAt) }}</small>
+                <button
+                  class="btn btn-link btn-sm p-0 notif-toggle"
+                  type="button"
+                  (click)="toggleNotificationRead(item, !item.read, $event)"
+                >
+                  {{ item.read ? 'Mark unread' : 'Mark read' }}
+                </button>
+              </div>
+            </div>
+            <div class="notif-state" *ngIf="!notifications.length">No notifications yet.</div>
+          </div>
         </div>
       </div>
+
+      <button class="ob-avatar nav-avatar" type="button" routerLink="/profile" title="Profile" aria-label="Profile">
+        {{ user.firstName[0] }}{{ user.lastName[0] }}
+      </button>
+
+      <button class="nav-link-text" type="button" (click)="logout()">
+        <i class="bi bi-box-arrow-right"></i><span class="label">Logout</span>
+      </button>
     </div>
-    <button class="btn btn-outline-secondary btn-sm" *ngIf="user?.role === 'ADMIN'" routerLink="/dashboard">
-      Daschboard
-    </button>
-    <button class="btn btn-outline-secondary btn-sm" routerLink="/profile">Profile</button>
-    <button class="btn btn-outline-secondary btn-sm" (click)="logout()">Logout</button>
   </div>
 </nav>
