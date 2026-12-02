@@ -225,3 +225,23 @@
     aspect-ratio: 16 / 9;
   }
 }
+
+/* ---------- compact grid version (profile page .posts-grid) ---------- */
+:host-context(.posts-grid) {
+  height: 100%;
+}
+
+:host-context(.posts-grid) .blog-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1rem 0.5rem;
+}
+
+/* image sits above the title in the grid, like the mockup */
+:host-context(.posts-grid) .blog-meta-row { order: 0; margin-bottom: 0.75rem; }
+:host-context(.posts-grid) .blog-thumb { order: 1; margin: 0 0 0.9rem; aspect-ratio: 16 / 7.5; min-height: 0; }
+:host-context(.posts-grid) .blog-title { order: 2; font-size: 1.3rem; margin-bottom: 0.3rem; }
+:host-context(.posts-grid) .blog-excerpt { order: 3; -webkit-line-clamp: 2; line-clamp: 2; font-size: 0.98rem; }
+:host-context(.posts-grid) .blog-actions { order: 4; margin-top: auto; padding-top: 0.75rem; border-top: 0; }
+:host-context(.posts-grid) .blog-author-avatar { --ob-avatar-size: 42px; }

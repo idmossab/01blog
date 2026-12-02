@@ -1,137 +1,139 @@
-<div class="container py-4">
-  <div class="profile-card shadow-sm" *ngIf="!loading; else loadingState">
-    <div class="profile-top">
-      <div class="profile-header">
-        <div class="avatar">{{ user?.firstName?.[0] }}{{ user?.lastName?.[0] }}</div>
-        <div>
-          <h3 class="mb-1">{{ user?.firstName }} {{ user?.lastName }}</h3>
-          <div class="text-muted">@{{ user?.userName }}</div>
-          <div class="text-muted small" *ngIf="user?.email">{{ user?.email }}</div>
+<div class="profile-page">
+  <div class="profile-card" *ngIf="!loading; else loadingState">
+    <div class="ob-avatar profile-avatar">{{ user?.firstName?.[0] }}{{ user?.lastName?.[0] }}</div>
+
+    <div class="profile-info">
+      <h1 class="profile-name">{{ user?.firstName }} {{ user?.lastName }}</h1>
+      <div class="profile-handle">@{{ user?.userName }}</div>
+      <div class="profile-email" *ngIf="user?.email"><i class="bi bi-envelope"></i>{{ user?.email }}</div>
+
+      <div class="stats-row">
+        <div class="stat">
+          <span class="stat-value">{{ blogCount }}</span>
+          <span class="stat-label">Posts</span>
         </div>
+        <button class="stat clickable-stat" type="button" (click)="openFollowersModal()" *ngIf="isOwnProfile">
+          <span class="stat-value">{{ followCounts.followers }}</span>
+          <span class="stat-label">Followers</span>
+        </button>
+        <button class="stat clickable-stat" type="button" (click)="openFollowingModal()" *ngIf="isOwnProfile">
+          <span class="stat-value">{{ followCounts.following }}</span>
+          <span class="stat-label">Following</span>
+        </button>
       </div>
-      <button class="btn btn-outline-danger btn-sm" type="button" *ngIf="canReportUser()" (click)="openUserReportModal()">
-        Report user
-      </button>
     </div>
 
-    <div class="stats-row">
-      <div class="stat-card">
-        <div class="stat-label">Blogs</div>
-        <div class="stat-value">{{ blogCount }}</div>
-      </div>
-      <button class="stat-card clickable-stat" type="button" (click)="openFollowingModal()" *ngIf="isOwnProfile">
-        <div class="stat-label">Following</div>
-        <div class="stat-value">{{ followCounts.following }}</div>
-      </button>
-      <button class="stat-card clickable-stat" type="button" (click)="openFollowersModal()" *ngIf="isOwnProfile">
-        <div class="stat-label">Followers</div>
-        <div class="stat-value">{{ followCounts.followers }}</div>
+    <div class="profile-actions">
+      <button class="btn btn-outline-danger report-user-btn" type="button" *ngIf="canReportUser()" (click)="openUserReportModal()">
+        <i class="bi bi-flag"></i>Report user
       </button>
     </div>
   </div>
 
-  <div class="card shadow-sm mt-4">
-    <div class="card-body">
-      <div class="d-flex align-items-center justify-content-between mb-2">
-        <h5 class="card-title mb-0">{{ isOwnProfile ? 'My Blogs' : 'User Blogs' }}</h5>
-      </div>
+  <div class="section-bar">
+    <h2 class="section-title">{{ isOwnProfile ? 'My Blogs' : 'User Blogs' }}</h2>
+    <span class="section-count">{{ blogCount }} posts</span>
+  </div>
 
-      <div class="edit-blog-card" *ngIf="isOwnProfile && editingBlogId">
-        <div class="edit-header">
-          <h6 class="mb-0">Update blog</h6>
-          <button class="btn btn-sm btn-outline-secondary" type="button" (click)="cancelEditBlog()" [disabled]="updateLoading">
-            Close
-          </button>
-        </div>
-        <div class="mb-2">
-          <label class="form-label">Title</label>
-          <input class="form-control" type="text" [(ngModel)]="editBlog.title" />
-        </div>
-        <div class="mb-2">
-          <label class="form-label">Content</label>
-          <textarea class="form-control" rows="4" maxlength="1000" [(ngModel)]="editBlog.content"></textarea>
-          <div class="text-muted small mt-1">{{ (editBlog.content || '').length }}/{{ maxBlogContentLength }}</div>
-        </div>
+  <div class="ob-card edit-blog-card" *ngIf="isOwnProfile && editingBlogId">
+    <div class="edit-header">
+      <h3 class="edit-title"><i class="bi bi-pencil-square"></i>Update blog</h3>
+      <button class="btn btn-sm btn-outline-secondary" type="button" (click)="cancelEditBlog()" [disabled]="updateLoading">
+        <i class="bi bi-x-lg me-1"></i>Close
+      </button>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Title</label>
+      <input class="form-control" type="text" [(ngModel)]="editBlog.title" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Content</label>
+      <textarea class="form-control" rows="4" maxlength="1000" [(ngModel)]="editBlog.content"></textarea>
+      <div class="text-muted small mt-1">{{ (editBlog.content || '').length }}/{{ maxBlogContentLength }}</div>
+    </div>
 
-        <div class="mb-2">
-          <label class="form-label">Already uploaded media</label>
-          <div class="existing-media" *ngIf="editExistingMedia.length; else noExistingMedia">
-            <div class="media-item" *ngFor="let media of editExistingMedia">
-              <img *ngIf="media.mediaType?.startsWith('image')" [src]="media.url" alt="uploaded media" />
-              <video *ngIf="media.mediaType?.startsWith('video')" [src]="media.url" muted controls></video>
-              <button
-                class="remove-btn"
-                type="button"
-                (click)="removeExistingMedia(media)"
-                [disabled]="deletingExistingMediaId === media.id"
-              >
-                {{ deletingExistingMediaId === media.id ? 'Removing...' : 'Remove' }}
-              </button>
-            </div>
-          </div>
-          <ng-template #noExistingMedia>
-            <div class="text-muted small">No media uploaded for this blog.</div>
-          </ng-template>
-        </div>
-
-        <div class="mb-2">
-          <label class="form-label">Add more images or video (max 5)</label>
-          <input
-            class="d-none"
-            type="file"
-            multiple
-            accept="image/*,video/*"
-            #editMediaInput
-            (change)="onEditMediaChange($event)"
-          />
-          <button class="btn btn-outline-dark btn-sm" type="button" (click)="editMediaInput.click()">
-            Choose files
-          </button>
-        </div>
-
-        <div class="media-grid mb-2" *ngIf="editMediaPreviews.length">
-          <div class="preview-tile" *ngFor="let media of editMediaPreviews; let i = index">
-            <img *ngIf="media.kind === 'image'" [src]="media.url" alt="new media preview" />
-            <video *ngIf="media.kind === 'video'" [src]="media.url" muted controls></video>
-            <button class="remove-btn" type="button" (click)="removeEditMedia(i)">Remove</button>
-          </div>
-        </div>
-        <div class="text-muted small mb-3" *ngIf="editMediaPreviews.length">
-          New media size: {{ editTotalMediaSize | number }} bytes
-        </div>
-
-        <div class="alert alert-danger py-2 mb-3" *ngIf="error">{{ error }}</div>
-
-        <div class="edit-actions">
-          <button class="btn btn-dark" type="button" (click)="saveEditedBlog()" [disabled]="!hasRequiredEditText() || updateLoading">
-            {{ updateLoading ? 'Saving...' : 'Save changes' }}
-          </button>
-          <button class="btn btn-outline-secondary" type="button" (click)="cancelEditBlog()" [disabled]="updateLoading">
-            Cancel
+    <div class="mb-3">
+      <label class="form-label">Already uploaded media</label>
+      <div class="existing-media" *ngIf="editExistingMedia.length; else noExistingMedia">
+        <div class="media-item" *ngFor="let media of editExistingMedia">
+          <img *ngIf="media.mediaType?.startsWith('image')" [src]="media.url" alt="uploaded media" />
+          <video *ngIf="media.mediaType?.startsWith('video')" [src]="media.url" muted controls></video>
+          <button
+            class="remove-btn"
+            type="button"
+            (click)="removeExistingMedia(media)"
+            [disabled]="deletingExistingMediaId === media.id"
+          >
+            <i class="bi bi-x-lg"></i>{{ deletingExistingMediaId === media.id ? 'Removing...' : 'Remove' }}
           </button>
         </div>
       </div>
+      <ng-template #noExistingMedia>
+        <div class="text-muted small">No media uploaded for this blog.</div>
+      </ng-template>
+    </div>
 
-      <div class="list-group">
-        <app-blog-card
-          *ngFor="let blog of blogs"
-          [blog]="blog"
-          [authorName]="(user?.firstName || '') + ' ' + (user?.lastName || '')"
-          [thumbnail]="thumbnailByBlog[blog.idBlog || 0] || null"
-          [liked]="false"
-          [likeCount]="blog.likeCount || 0"
-          [commentCount]="blog.commentCount || 0"
-          [dateLabel]="formatRelative(blog.createdAt)"
-          [showOwnerActions]="isOwnProfile"
-          (open)="openDetails(blog.idBlog)"
-          (like)="openDetails(blog.idBlog)"
-          (comment)="openDetails(blog.idBlog)"
-          (edit)="startEditBlog(blog)"
-          (delete)="openDeleteConfirmation(blog)"
-        ></app-blog-card>
-        <div class="text-muted" *ngIf="!blogs.length && !loading">You haven’t posted any blogs yet.</div>
+    <div class="mb-3">
+      <label class="form-label">Add more images or video <span class="text-muted fw-normal">(max 5)</span></label>
+      <input
+        class="d-none"
+        type="file"
+        multiple
+        accept="image/*,video/*"
+        #editMediaInput
+        (change)="onEditMediaChange($event)"
+      />
+      <div>
+        <button class="btn btn-outline-dark btn-sm" type="button" (click)="editMediaInput.click()">
+          <i class="bi bi-cloud-arrow-up me-1"></i>Choose files
+        </button>
       </div>
     </div>
+
+    <div class="media-grid mb-2" *ngIf="editMediaPreviews.length">
+      <div class="preview-tile" *ngFor="let media of editMediaPreviews; let i = index">
+        <img *ngIf="media.kind === 'image'" [src]="media.url" alt="new media preview" />
+        <video *ngIf="media.kind === 'video'" [src]="media.url" muted controls></video>
+        <button class="remove-btn" type="button" (click)="removeEditMedia(i)"><i class="bi bi-x-lg"></i>Remove</button>
+      </div>
+    </div>
+    <div class="text-muted small mb-3" *ngIf="editMediaPreviews.length">
+      New media size: {{ editTotalMediaSize | number }} bytes
+    </div>
+
+    <div class="alert alert-danger py-2 mb-3" *ngIf="error">{{ error }}</div>
+
+    <div class="edit-actions">
+      <button class="btn btn-outline-secondary" type="button" (click)="cancelEditBlog()" [disabled]="updateLoading">
+        Cancel
+      </button>
+      <button class="btn btn-dark" type="button" (click)="saveEditedBlog()" [disabled]="!hasRequiredEditText() || updateLoading">
+        {{ updateLoading ? 'Saving...' : 'Save changes' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="posts-grid">
+    <app-blog-card
+      *ngFor="let blog of blogs"
+      [blog]="blog"
+      [authorName]="(user?.firstName || '') + ' ' + (user?.lastName || '')"
+      [thumbnail]="thumbnailByBlog[blog.idBlog || 0] || null"
+      [liked]="false"
+      [likeCount]="blog.likeCount || 0"
+      [commentCount]="blog.commentCount || 0"
+      [dateLabel]="formatRelative(blog.createdAt)"
+      [showOwnerActions]="isOwnProfile"
+      (open)="openDetails(blog.idBlog)"
+      (like)="openDetails(blog.idBlog)"
+      (comment)="openDetails(blog.idBlog)"
+      (edit)="startEditBlog(blog)"
+      (delete)="openDeleteConfirmation(blog)"
+    ></app-blog-card>
+  </div>
+  <div class="ob-card empty-state" *ngIf="!blogs.length && !loading">
+    <i class="bi bi-journal-text"></i>
+    <div>You haven’t posted any blogs yet.</div>
   </div>
 
   <div class="alert alert-danger mt-3" *ngIf="error && !editingBlogId">{{ error }}</div>
@@ -139,26 +141,26 @@
 </div>
 
 <div class="confirm-overlay" *ngIf="editConfirmOpen">
-  <div class="confirm-card shadow-sm">
+  <div class="confirm-card">
     <h6 class="mb-2">Save changes to this post?</h6>
     <p class="text-muted mb-3">The updated title, content, and media will replace the current post data.</p>
     <div class="confirm-actions">
-      <button class="btn btn-dark" type="button" (click)="confirmSaveEditedBlog()" [disabled]="updateLoading">
-        {{ updateLoading ? 'Saving...' : 'Yes, save changes' }}
-      </button>
       <button class="btn btn-outline-secondary" type="button" (click)="closeEditConfirm()" [disabled]="updateLoading">
         Cancel
+      </button>
+      <button class="btn btn-dark" type="button" (click)="confirmSaveEditedBlog()" [disabled]="updateLoading">
+        {{ updateLoading ? 'Saving...' : 'Yes, save changes' }}
       </button>
     </div>
   </div>
 </div>
 
 <div class="following-overlay" *ngIf="followingModalOpen">
-  <div class="following-modal shadow-sm">
+  <div class="following-modal">
     <div class="following-head">
       <h6 class="mb-0">Following</h6>
-      <button class="btn btn-sm btn-outline-secondary" type="button" (click)="closeFollowingModal()">
-        Close
+      <button class="close-btn" type="button" (click)="closeFollowingModal()" aria-label="Close">
+        <i class="bi bi-x-lg"></i>
       </button>
     </div>
 
@@ -168,8 +170,11 @@
     <div class="following-list" *ngIf="!followingLoading && !followingError">
       <div class="following-item" *ngFor="let user of followedUsers">
         <button class="following-link following-user" type="button" (click)="openUserProfile(user.userId)">
-          <div class="fw-semibold">{{ user.firstName }} {{ user.lastName }}</div>
-          <small class="text-muted">@{{ user.userName }}</small>
+          <span class="ob-avatar list-avatar">{{ user.firstName[0] }}{{ user.lastName[0] }}</span>
+          <span class="min-w-0">
+            <span class="d-block fw-semibold">{{ user.firstName }} {{ user.lastName }}</span>
+            <small class="text-muted">@{{ user.userName }}</small>
+          </span>
         </button>
         <button
           class="btn btn-sm btn-outline-danger"
@@ -186,11 +191,11 @@
 </div>
 
 <div class="following-overlay" *ngIf="followersModalOpen">
-  <div class="following-modal shadow-sm">
+  <div class="following-modal">
     <div class="following-head">
       <h6 class="mb-0">Followers</h6>
-      <button class="btn btn-sm btn-outline-secondary" type="button" (click)="closeFollowersModal()">
-        Close
+      <button class="close-btn" type="button" (click)="closeFollowersModal()" aria-label="Close">
+        <i class="bi bi-x-lg"></i>
       </button>
     </div>
 
@@ -200,8 +205,11 @@
     <div class="following-list" *ngIf="!followersLoading && !followersError">
       <div class="following-item" *ngFor="let user of followerUsers">
         <button class="following-link following-user" type="button" (click)="openUserProfile(user.userId)">
-          <div class="fw-semibold">{{ user.firstName }} {{ user.lastName }}</div>
-          <small class="text-muted">@{{ user.userName }}</small>
+          <span class="ob-avatar list-avatar">{{ user.firstName[0] }}{{ user.lastName[0] }}</span>
+          <span class="min-w-0">
+            <span class="d-block fw-semibold">{{ user.firstName }} {{ user.lastName }}</span>
+            <small class="text-muted">@{{ user.userName }}</small>
+          </span>
         </button>
         <button
           class="btn btn-sm btn-outline-secondary"
@@ -218,33 +226,33 @@
 </div>
 
 <div class="confirm-overlay" *ngIf="pendingDeleteBlog">
-  <div class="confirm-card shadow-sm">
+  <div class="confirm-card">
     <h6 class="mb-2">Delete this blog?</h6>
     <p class="text-muted mb-3">
       This action will permanently remove
       <strong>{{ pendingDeleteBlog.title }}</strong>.
     </p>
     <div class="confirm-actions">
-      <button class="btn btn-danger" type="button" (click)="confirmDeleteBlog()" [disabled]="deleteLoading">
-        {{ deleteLoading ? 'Deleting...' : 'Yes, delete' }}
-      </button>
       <button class="btn btn-outline-secondary" type="button" (click)="closeDeleteConfirmation()" [disabled]="deleteLoading">
         Cancel
+      </button>
+      <button class="btn btn-danger" type="button" (click)="confirmDeleteBlog()" [disabled]="deleteLoading">
+        {{ deleteLoading ? 'Deleting...' : 'Yes, delete' }}
       </button>
     </div>
   </div>
 </div>
 
 <div class="following-overlay" *ngIf="reportModalOpen">
-  <div class="following-modal shadow-sm">
+  <div class="following-modal">
     <div class="following-head">
-      <h6 class="mb-0">Report user</h6>
-      <button class="btn btn-sm btn-outline-secondary" type="button" (click)="closeUserReportModal()" [disabled]="reportSubmitting">
-        Close
+      <h6 class="mb-0"><i class="bi bi-flag me-2"></i>Report user</h6>
+      <button class="close-btn" type="button" (click)="closeUserReportModal()" [disabled]="reportSubmitting" aria-label="Close">
+        <i class="bi bi-x-lg"></i>
       </button>
     </div>
 
-    <div class="mb-2">
+    <div class="mb-3">
       <label class="form-label">Report reason</label>
       <select class="form-select" [(ngModel)]="selectedReportReason">
         <option [ngValue]="''">Select a reason</option>
@@ -267,18 +275,18 @@
     <div class="alert alert-danger py-2" *ngIf="reportUserError">{{ reportUserError }}</div>
 
     <div class="confirm-actions">
-      <button class="btn btn-dark" type="button" (click)="submitUserReport()" [disabled]="reportSubmitting">
-        {{ reportSubmitting ? 'Submitting...' : 'Submit report' }}
-      </button>
       <button class="btn btn-outline-secondary" type="button" (click)="closeUserReportModal()" [disabled]="reportSubmitting">
         Cancel
+      </button>
+      <button class="btn btn-dark" type="button" (click)="submitUserReport()" [disabled]="reportSubmitting">
+        {{ reportSubmitting ? 'Submitting...' : 'Submit report' }}
       </button>
     </div>
   </div>
 </div>
 
 <ng-template #loadingState>
-  <div class="profile-card shadow-sm">
+  <div class="profile-card">
     <div class="loading">Loading profile...</div>
   </div>
 </ng-template>
