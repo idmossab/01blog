@@ -1,3 +1,271 @@
-body {
-  background: #f8f9fa;
+/* 01Blog design system — see DESIGN.md. Loaded after bootstrap.min.css (angular.json). */
+
+:root {
+  /* palette */
+  --ob-green: #16a34a;
+  --ob-green-dark: #15803d;
+  --ob-green-darker: #166534;
+  --ob-green-tint: #dcfce7;
+  --ob-green-soft: #f0f9f2;
+  --ob-bg: #f6f6f4;
+  --ob-surface: #ffffff;
+  --ob-surface-muted: #f3f4f6;
+  --ob-text: #111827;
+  --ob-text-muted: #6b7280;
+  --ob-border: #e5e7eb;
+  --ob-danger: #ef4444;
+
+  /* shape */
+  --ob-radius-sm: 8px;
+  --ob-radius: 10px;
+  --ob-radius-lg: 16px;
+  --ob-shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --ob-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 4px 12px rgba(17, 24, 39, 0.04);
+
+  --ob-navbar-height: 76px;
+  --ob-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Bootstrap theme mapping */
+  --bs-body-font-family: var(--ob-font);
+  --bs-body-color: var(--ob-text);
+  --bs-body-bg: var(--ob-bg);
+  --bs-secondary-color: var(--ob-text-muted);
+  --bs-border-color: var(--ob-border);
+  --bs-border-radius: var(--ob-radius-sm);
+  --bs-border-radius-lg: var(--ob-radius-lg);
+  --bs-primary: var(--ob-green);
+  --bs-primary-rgb: 22, 163, 74;
+  --bs-link-color: var(--ob-green);
+  --bs-link-color-rgb: 22, 163, 74;
+  --bs-link-hover-color: var(--ob-green-dark);
+  --bs-link-hover-color-rgb: 21, 128, 61;
+  --bs-focus-ring-color: rgba(22, 163, 74, 0.2);
+  --bs-box-shadow-sm: var(--ob-shadow-sm);
+  --bs-box-shadow: var(--ob-shadow);
 }
+
+body {
+  background: var(--ob-bg);
+  color: var(--ob-text);
+  font-family: var(--ob-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- typography ---------- */
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+  color: var(--ob-text);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+h1, .h1 { font-weight: 800; letter-spacing: -0.02em; }
+
+.text-muted { color: var(--ob-text-muted) !important; }
+
+a { text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.page-title { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
+.page-subtitle { color: var(--ob-text-muted); font-size: 1.05rem; margin-bottom: 1.5rem; }
+
+/* ---------- buttons ---------- */
+.btn {
+  --bs-btn-font-weight: 600;
+  --bs-btn-border-radius: var(--ob-radius-sm);
+  --bs-btn-focus-box-shadow: 0 0 0 0.2rem rgba(22, 163, 74, 0.2);
+}
+
+/* btn-dark is the primary action in the existing templates, so it shares the green look */
+.btn-primary,
+.btn-dark {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--ob-green);
+  --bs-btn-border-color: var(--ob-green);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--ob-green-dark);
+  --bs-btn-hover-border-color: var(--ob-green-dark);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--ob-green-darker);
+  --bs-btn-active-border-color: var(--ob-green-darker);
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: var(--ob-green);
+  --bs-btn-disabled-border-color: var(--ob-green);
+}
+
+/* green outline: Follow, Mark all as read, likes pill */
+.btn-outline-primary,
+.btn-outline-dark {
+  --bs-btn-color: var(--ob-green);
+  --bs-btn-bg: var(--ob-surface);
+  --bs-btn-border-color: var(--ob-green);
+  --bs-btn-hover-color: var(--ob-green-dark);
+  --bs-btn-hover-bg: var(--ob-green-soft);
+  --bs-btn-hover-border-color: var(--ob-green-dark);
+  --bs-btn-active-color: var(--ob-green-dark);
+  --bs-btn-active-bg: var(--ob-green-tint);
+  --bs-btn-active-border-color: var(--ob-green-dark);
+  --bs-btn-disabled-color: var(--ob-green);
+  --bs-btn-disabled-border-color: var(--ob-green);
+}
+
+/* neutral: Cancel, Delete post, Ban user, pagination */
+.btn-outline-secondary,
+.btn-light {
+  --bs-btn-color: var(--ob-text);
+  --bs-btn-bg: var(--ob-surface);
+  --bs-btn-border-color: #d1d5db;
+  --bs-btn-hover-color: var(--ob-text);
+  --bs-btn-hover-bg: var(--ob-surface-muted);
+  --bs-btn-hover-border-color: #d1d5db;
+  --bs-btn-active-color: var(--ob-text);
+  --bs-btn-active-bg: #e5e7eb;
+  --bs-btn-active-border-color: #d1d5db;
+  --bs-btn-disabled-color: var(--ob-text-muted);
+  --bs-btn-disabled-bg: var(--ob-surface);
+}
+
+.btn-outline-danger {
+  --bs-btn-bg: var(--ob-surface);
+}
+
+/* green text button: Dismiss, See more, Back to feed */
+.btn-link {
+  --bs-btn-color: var(--ob-green);
+  --bs-btn-hover-color: var(--ob-green-dark);
+  --bs-btn-active-color: var(--ob-green-dark);
+  --bs-btn-font-weight: 600;
+  text-decoration: none;
+}
+
+.btn-lg { --bs-btn-padding-y: 0.8rem; --bs-btn-border-radius: var(--ob-radius); }
+
+/* ---------- cards ---------- */
+.card,
+.ob-card {
+  --bs-card-border-color: var(--ob-border);
+  --bs-card-border-radius: var(--ob-radius-lg);
+  --bs-card-inner-border-radius: calc(var(--ob-radius-lg) - 1px);
+  --bs-card-spacer-y: 1.5rem;
+  --bs-card-spacer-x: 1.5rem;
+  --bs-card-bg: var(--ob-surface);
+  box-shadow: var(--ob-shadow);
+}
+.ob-card {
+  background: var(--ob-surface);
+  border: 1px solid var(--ob-border);
+  border-radius: var(--ob-radius-lg);
+  padding: 1.5rem;
+}
+.card-title { font-weight: 700; }
+
+/* thin divider used for card footers / list rows */
+.ob-divider { border-top: 1px solid var(--ob-border); }
+
+/* ---------- inputs ---------- */
+.form-label { font-weight: 600; color: var(--ob-text); margin-bottom: 0.4rem; }
+
+.form-control,
+.form-select {
+  border-color: #d1d5db;
+  border-radius: var(--ob-radius-sm);
+  padding: 0.65rem 0.9rem;
+  color: var(--ob-text);
+}
+.form-control-sm { padding: 0.35rem 0.65rem; }
+.form-control::placeholder { color: #9ca3af; }
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--ob-green);
+  box-shadow: 0 0 0 0.2rem rgba(22, 163, 74, 0.15);
+}
+.form-check-input:checked { background-color: var(--ob-green); border-color: var(--ob-green); }
+.form-check-input:focus { box-shadow: 0 0 0 0.2rem rgba(22, 163, 74, 0.15); }
+
+/* gray filled search field (navbar) */
+.ob-search {
+  background: #eef0f2;
+  border: 1px solid transparent;
+  border-radius: var(--ob-radius);
+}
+.ob-search:focus { background: var(--ob-surface); }
+
+/* ---------- navbar ---------- */
+.ob-navbar {
+  height: var(--ob-navbar-height);
+  background: var(--ob-surface);
+  border-bottom: 1px solid var(--ob-border);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+.ob-logo {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ob-text);
+  text-decoration: none !important;
+}
+.ob-logo .ob-logo-accent { color: var(--ob-green); }
+
+/* ---------- avatars ---------- */
+.ob-avatar {
+  --ob-avatar-size: 44px;
+  width: var(--ob-avatar-size);
+  height: var(--ob-avatar-size);
+  flex: 0 0 var(--ob-avatar-size);
+  border-radius: 50%;
+  background: var(--ob-green-tint);
+  color: var(--ob-green-darker);
+  font-weight: 700;
+  font-size: calc(var(--ob-avatar-size) * 0.38);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  object-fit: cover;
+}
+.ob-avatar-sm { --ob-avatar-size: 36px; }
+.ob-avatar-xl { --ob-avatar-size: 140px; }
+
+/* ---------- tabs ---------- */
+.ob-tabs {
+  display: flex;
+  gap: 2rem;
+  border-bottom: 1px solid #d9dbdf;
+  margin-bottom: 1.5rem;
+}
+.ob-tab {
+  background: none;
+  border: 0;
+  padding: 0.6rem 0.2rem;
+  color: var(--ob-text-muted);
+  font-weight: 500;
+  font-size: 1.05rem;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+}
+.ob-tab:hover { color: var(--ob-text); text-decoration: none; }
+.ob-tab.active { color: var(--ob-green); font-weight: 600; border-bottom-color: var(--ob-green); }
+
+/* ---------- small bits ---------- */
+.badge.text-bg-success,
+.ob-badge {
+  background: var(--ob-green-tint) !important;
+  color: var(--ob-green-darker) !important;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.ob-count-dot {
+  background: var(--ob-danger);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ob-meta { color: var(--ob-text-muted); font-size: 0.875rem; }
