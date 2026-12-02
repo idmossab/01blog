@@ -1,27 +1,11 @@
-<div class="container py-4" *ngIf="blog; else loadingState">
-  <div class="details-card shadow-sm">
-    <div class="details-header">
-      <div>
-        <h2 class="details-title">{{ blog.title }}</h2>
-        <div class="details-meta">
-          <span class="author">{{ getBlogAuthorName() }}</span>
-          <span class="dot">•</span>
-          <span>{{ formatRelative(blog.createdAt) }}</span>
-        </div>
-      </div>
-      <div class="details-actions">
-        <button class="like-btn" type="button" (click)="toggleLike()" [class.liked]="liked">
-          Like ({{ likeCount }})
-        </button>
-        <button class="report-btn" type="button" *ngIf="canReport()" (click)="openReportModal()">
-          Report
-        </button>
-      </div>
-    </div>
+<div class="details-page" *ngIf="blog; else loadingState">
+  <!-- plain href: this component does not import RouterLink -->
+  <a class="back-link" href="/home"><i class="bi bi-arrow-left"></i>Back to feed</a>
 
-    <div class="details-content">{{ blog.content }}</div>
-
+  <div class="post-shell" [class.has-media]="media.length">
+    <!-- left: media viewer -->
     <div class="media-gallery" *ngIf="media.length">
+      <div class="media-counter">{{ selectedMediaIndex + 1 }} / {{ media.length }}</div>
       <div class="media-main">
         <img
           *ngIf="media[selectedMediaIndex]?.mediaType?.startsWith('image')"
@@ -47,47 +31,89 @@
           <img *ngIf="item.mediaType?.startsWith('image')" [src]="item.url" alt="thumb" loading="lazy" />
           <div class="video-thumb" *ngIf="item.mediaType?.startsWith('video')">
             <video [src]="item.url" muted playsinline></video>
-            <div class="play-badge">▶</div>
+            <div class="play-badge"><i class="bi bi-play-fill"></i></div>
           </div>
         </button>
       </div>
     </div>
-  </div>
 
-  <div class="comments-card shadow-sm">
-    <div class="comments-header">
-      <h5>Comments ({{ blog.commentCount || 0 }})</h5>
-    </div>
-    <div class="comment-form">
-      <textarea
-        class="form-control"
-        rows="3"
-        [(ngModel)]="newComment"
-        placeholder="Write a comment..."
-      ></textarea>
-      <button class="btn btn-dark" type="button" (click)="submitComment()">Post Comment</button>
-    </div>
-    <div class="comment-list">
-      <div class="comment-item" *ngFor="let comment of comments">
-        <div class="comment-meta">
-          <div class="comment-meta-left">
-            <span class="comment-author">{{ getCommentAuthorName(comment) }}</span>
-            <span class="dot">•</span>
-            <span>{{ formatRelative(comment.createdAt) }}</span>
+    <!-- right: post + comments -->
+    <div class="post-panel">
+      <div class="post-head">
+        <span class="ob-avatar author-avatar">{{ getBlogAuthorName().charAt(0) | uppercase }}</span>
+        <span class="author">{{ getBlogAuthorName() }}</span>
+        <span class="dot">·</span>
+        <span class="post-time">{{ formatRelative(blog.createdAt) }}</span>
+
+        <details class="post-menu" *ngIf="canReport()">
+          <summary aria-label="Post actions"><i class="bi bi-three-dots"></i></summary>
+          <div class="post-menu-list">
+            <button class="post-menu-item report-btn" type="button" (click)="openReportModal()">
+              <i class="bi bi-flag"></i>Report
+            </button>
           </div>
-          <button
-            class="comment-delete-btn"
-            type="button"
-            *ngIf="canDeleteComment(comment)"
-            (click)="confirmDeleteComment(comment)"
-            [disabled]="deletingCommentIds.has(comment.id || -1)"
-          >
-            {{ deletingCommentIds.has(comment.id || -1) ? 'Deleting...' : 'Delete' }}
+        </details>
+      </div>
+
+      <h1 class="details-title">{{ blog.title }}</h1>
+      <div class="details-content">{{ blog.content }}</div>
+
+      <div class="post-stats">
+        <button class="stat-btn like-btn" type="button" (click)="toggleLike()" [class.liked]="liked" aria-label="Like">
+          <i class="bi" [class.bi-heart]="!liked" [class.bi-heart-fill]="liked"></i>{{ likeCount }}
+        </button>
+        <span class="stat-btn">
+          <i class="bi bi-chat"></i>{{ blog.commentCount || 0 }}
+        </span>
+      </div>
+
+      <div class="comments">
+        <h2 class="comments-title">
+          <i class="bi bi-chat-left-text"></i>Comments
+          <span class="ob-badge count-badge">{{ blog.commentCount || 0 }}</span>
+        </h2>
+
+        <div class="comment-list">
+          <div class="comment-item" *ngFor="let comment of comments">
+            <span class="ob-avatar comment-avatar">{{ getCommentAuthorName(comment).charAt(0) | uppercase }}</span>
+            <div class="comment-body">
+              <div class="comment-meta">
+                <span class="comment-author">{{ getCommentAuthorName(comment) }}</span>
+                <span class="dot">·</span>
+                <span class="comment-time">{{ formatRelative(comment.createdAt) }}</span>
+                <button
+                  class="comment-delete-btn"
+                  type="button"
+                  *ngIf="canDeleteComment(comment)"
+                  (click)="confirmDeleteComment(comment)"
+                  [disabled]="deletingCommentIds.has(comment.id || -1)"
+                >
+                  <i class="bi bi-trash"></i>{{ deletingCommentIds.has(comment.id || -1) ? 'Deleting...' : 'Delete' }}
+                </button>
+              </div>
+              <div class="comment-text">{{ comment.content }}</div>
+            </div>
+          </div>
+
+          <div class="comments-empty" *ngIf="!comments.length">
+            <i class="bi bi-chat"></i>
+            <strong>No comments yet.</strong>
+            <span>Be the first to leave a comment.</span>
+          </div>
+        </div>
+
+        <div class="comment-form">
+          <textarea
+            class="form-control"
+            rows="1"
+            [(ngModel)]="newComment"
+            placeholder="Write a comment..."
+          ></textarea>
+          <button class="send-btn" type="button" (click)="submitComment()" title="Post Comment" aria-label="Post Comment">
+            <i class="bi bi-send-fill"></i>
           </button>
         </div>
-        <div class="comment-text">{{ comment.content }}</div>
       </div>
-      <div class="text-muted" *ngIf="!comments.length">No comments yet.</div>
     </div>
   </div>
 
@@ -96,10 +122,10 @@
 </div>
 
 <div class="report-overlay" *ngIf="reportModalOpen">
-  <div class="report-modal shadow-sm">
-    <h5 class="mb-3">Report Post</h5>
+  <div class="report-modal">
+    <h5 class="mb-3"><i class="bi bi-flag me-2"></i>Report Post</h5>
 
-    <div class="mb-2">
+    <div class="mb-3">
       <label class="form-label">Report reason</label>
       <select class="form-select" [(ngModel)]="selectedReportReason">
         <option [ngValue]="''">Select a reason</option>
@@ -124,28 +150,28 @@
     <div class="confirm-box" *ngIf="reportConfirmOpen">
       <p class="mb-2">Submit this report now?</p>
       <div class="confirm-actions">
-        <button class="btn btn-dark btn-sm" type="button" (click)="confirmSubmitReport()" [disabled]="reportSubmitting">
-          {{ reportSubmitting ? 'Submitting...' : 'Yes, submit report' }}
-        </button>
         <button class="btn btn-outline-secondary btn-sm" type="button" (click)="closeReportConfirm()" [disabled]="reportSubmitting">
           Cancel
+        </button>
+        <button class="btn btn-dark btn-sm" type="button" (click)="confirmSubmitReport()" [disabled]="reportSubmitting">
+          {{ reportSubmitting ? 'Submitting...' : 'Yes, submit report' }}
         </button>
       </div>
     </div>
 
     <div class="report-actions">
-      <button class="btn btn-dark" type="button" (click)="submitReport()" [disabled]="reportSubmitting || reportConfirmOpen">
-        {{ reportSubmitting ? 'Submitting...' : 'Submit' }}
-      </button>
       <button class="btn btn-outline-secondary" type="button" (click)="closeReportModal()" [disabled]="reportSubmitting">
         Cancel
+      </button>
+      <button class="btn btn-dark" type="button" (click)="submitReport()" [disabled]="reportSubmitting || reportConfirmOpen">
+        {{ reportSubmitting ? 'Submitting...' : 'Submit' }}
       </button>
     </div>
   </div>
 </div>
 
 <ng-template #loadingState>
-  <div class="container py-4">
+  <div class="details-page">
     <div class="text-muted">Loading blog...</div>
     <div class="alert alert-danger mt-3" *ngIf="error">{{ error }}</div>
   </div>
