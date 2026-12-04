@@ -44,6 +44,12 @@ export class ApiService {
     return this.http.get<UserResponse>(`${this.baseUrl}/api/users/me`);
   }
 
+  uploadMyAvatar(file: File) {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.put<UserResponse>(`${this.baseUrl}/api/users/me/avatar`, form);
+  }
+
   getUserById(userId: number) {
     return this.http.get<UserResponse>(`${this.baseUrl}/users/${userId}`);
   }

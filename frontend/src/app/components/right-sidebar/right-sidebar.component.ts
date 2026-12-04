@@ -9,11 +9,12 @@ import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { UserResponse } from '../../core/models';
 import { FeedRefreshService } from '../../core/feed-refresh.service';
+import { AvatarComponent } from '../avatar/avatar.component';
 
 @Component({
   selector: 'app-right-sidebar',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, AvatarComponent],
   templateUrl: './right-sidebar.component.html',
   styleUrl: './right-sidebar.component.css'
 })

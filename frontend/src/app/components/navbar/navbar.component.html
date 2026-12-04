@@ -51,7 +51,7 @@
       </div>
 
       <button class="ob-avatar nav-avatar" type="button" routerLink="/profile" title="Profile" aria-label="Profile">
-        {{ user.firstName[0] }}{{ user.lastName[0] }}
+        <app-avatar [src]="avatarUrl" [initials]="user.firstName[0] + user.lastName[0]"></app-avatar>
       </button>
 
       <button class="nav-link-text" type="button" (click)="logout()">

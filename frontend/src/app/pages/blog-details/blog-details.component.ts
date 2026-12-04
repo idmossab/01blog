@@ -7,11 +7,12 @@ import { ApiService } from '../../core/api.service';
 import { Observable } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { Blog, Comment, LikeStatus, Media, ReportReason, UserResponse } from '../../core/models';
+import { AvatarComponent } from '../../components/avatar/avatar.component';
 
 @Component({
   selector: 'app-blog-details',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AvatarComponent],
   templateUrl: './blog-details.component.html',
   styleUrl: './blog-details.component.css'
 })

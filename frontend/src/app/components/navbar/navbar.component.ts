@@ -7,11 +7,12 @@ import { filter, interval, Subscription } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { ApiService } from '../../core/api.service';
 import { AppNotification, UserResponse } from '../../core/models';
+import { AvatarComponent } from '../avatar/avatar.component';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, AvatarComponent],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.css'
 })
@@ -33,6 +34,11 @@ export class NavbarComponent implements OnInit, OnDestroy {
     private router: Router,
     private location: Location
   ) {}
+
+  // read live so a new profile photo shows without waiting for the next navigation
+  get avatarUrl(): string | null | undefined {
+    return this.auth.getCurrentUser()?.avatarUrl ?? this.user?.avatarUrl;
+  }
 
   ngOnInit(): void {
     this.syncState();

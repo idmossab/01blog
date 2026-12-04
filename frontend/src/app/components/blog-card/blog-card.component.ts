@@ -2,17 +2,19 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { Blog, Media } from '../../core/models';
+import { AvatarComponent } from '../avatar/avatar.component';
 
 @Component({
   selector: 'app-blog-card',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, AvatarComponent],
   templateUrl: './blog-card.component.html',
   styleUrl: './blog-card.component.css'
 })
 export class BlogCardComponent {
   @Input() blog!: Blog;
   @Input() authorName = '';
+  @Input() avatarUrl: string | null | undefined = null;
   @Input() thumbnail: Media | null = null;
   @Input() dateLabel = '';
   @Input() liked = false;

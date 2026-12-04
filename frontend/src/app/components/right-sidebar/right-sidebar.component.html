@@ -17,7 +17,7 @@
 
     <div class="user-row" *ngFor="let user of displayedUsers">
       <button class="user-info user-link" type="button" (click)="openUserProfile(user.userId)">
-        <div class="ob-avatar avatar">{{ user.firstName[0] }}{{ user.lastName[0] }}</div>
+        <div class="ob-avatar avatar"><app-avatar [src]="user.avatarUrl" [initials]="user.firstName[0] + user.lastName[0]"></app-avatar></div>
         <div class="min-w-0">
           <div class="name">{{ user.firstName }} {{ user.lastName }}</div>
           <div class="handle">@{{ user.userName }}</div>

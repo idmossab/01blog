@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { AdminReportItem, Blog, ReportReason, UserResponse } from '../../core/models';
+import { AvatarComponent } from '../../components/avatar/avatar.component';
 
 type ConfirmActionType =
   | 'TOGGLE_USER_ROLE'
@@ -26,7 +27,7 @@ interface ConfirmPayload {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AvatarComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
 })

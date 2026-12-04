@@ -385,3 +385,48 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- avatar upload (own profile) ---------- */
+.avatar-wrap {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: flex-start;
+}
+
+.change-photo-btn {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid var(--ob-surface);
+  background: var(--ob-green);
+  color: #fff;
+  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--ob-shadow);
+}
+
+.change-photo-btn:hover {
+  background: var(--ob-green-dark);
+}
+
+.change-photo-btn:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+.avatar-error {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 220px;
+  font-size: 0.8rem;
+  color: #b91c1c;
+  text-align: center;
+}

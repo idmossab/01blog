@@ -7,6 +7,7 @@ export interface UserResponse {
   status: string;
   role: string;
   createdAt: string;
+  avatarUrl?: string | null;
 }
 
 export interface AuthResponse {
@@ -23,6 +24,7 @@ export interface Blog {
   userName?: string;
   userFirstName?: string;
   userLastName?: string;
+  userAvatarUrl?: string | null;
   media?: string | null;
   commentCount?: number;
   likeCount?: number;

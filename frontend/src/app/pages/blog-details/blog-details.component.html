@@ -40,7 +40,7 @@
     <!-- right: post + comments -->
     <div class="post-panel">
       <div class="post-head">
-        <span class="ob-avatar author-avatar">{{ getBlogAuthorName().charAt(0) | uppercase }}</span>
+        <span class="ob-avatar author-avatar"><app-avatar [src]="blog.userAvatarUrl" [initials]="(getBlogAuthorName().charAt(0) | uppercase) || ''"></app-avatar></span>
         <span class="author">{{ getBlogAuthorName() }}</span>
         <span class="dot">·</span>
         <span class="post-time">{{ formatRelative(blog.createdAt) }}</span>
@@ -75,7 +75,7 @@
 
         <div class="comment-list">
           <div class="comment-item" *ngFor="let comment of comments">
-            <span class="ob-avatar comment-avatar">{{ getCommentAuthorName(comment).charAt(0) | uppercase }}</span>
+            <span class="ob-avatar comment-avatar"><app-avatar [src]="comment.user?.avatarUrl" [initials]="(getCommentAuthorName(comment).charAt(0) | uppercase) || ''"></app-avatar></span>
             <div class="comment-body">
               <div class="comment-meta">
                 <span class="comment-author">{{ getCommentAuthorName(comment) }}</span>

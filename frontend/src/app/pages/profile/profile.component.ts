@@ -8,11 +8,12 @@ import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { Blog, FollowCounts, Media, ReportReason, UserResponse } from '../../core/models';
 import { BlogCardComponent } from '../../components/blog-card/blog-card.component';
+import { AvatarComponent } from '../../components/avatar/avatar.component';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, BlogCardComponent],
+  imports: [CommonModule, FormsModule, BlogCardComponent, AvatarComponent],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
@@ -55,6 +56,8 @@ export class ProfileComponent implements OnInit, OnDestroy {
   updateLoading = false;
   editConfirmOpen = false;
   isOwnProfile = true;
+  avatarUploading = false;
+  avatarError = '';
   reportModalOpen = false;
   selectedReportReason: ReportReason | '' = '';
   reportDetails = '';
@@ -110,6 +113,34 @@ export class ProfileComponent implements OnInit, OnDestroy {
       error: (err: any) => {
         this.error = err?.error?.message || err?.error || 'Failed to load profile';
         this.loading = false;
+      }
+    });
+  }
+
+  onAvatarSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = ''; // allow picking the same file again
+    if (!file) return;
+    this.avatarError = '';
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      this.avatarError = 'Please choose a JPG, PNG or WEBP image.';
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      this.avatarError = 'Image must be 2 MB or smaller.';
+      return;
+    }
+    this.avatarUploading = true;
+    this.api.uploadMyAvatar(file).subscribe({
+      next: (updated) => {
+        this.user = updated;
+        this.auth.setCurrentUser(updated);
+        this.avatarUploading = false;
+      },
+      error: (err: any) => {
+        this.avatarError = err?.error?.message || 'Failed to upload photo';
+        this.avatarUploading = false;
       }
     });
   }

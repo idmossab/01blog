@@ -25,7 +25,7 @@
       <!-- plain href: this component does not import RouterLink -->
       <a class="back-link" href="/home"><i class="bi bi-arrow-left"></i>Back to feed</a>
       <div class="account-row" *ngIf="user">
-        <span class="ob-avatar account-avatar">{{ user.firstName[0] }}{{ user.lastName[0] }}</span>
+        <span class="ob-avatar account-avatar"><app-avatar [src]="user.avatarUrl" [initials]="user.firstName[0] + user.lastName[0]"></app-avatar></span>
         <div class="min-w-0">
           <div class="account-name">{{ user.firstName }} {{ user.lastName }}</div>
           <div class="account-role">Admin account</div>
@@ -110,7 +110,7 @@
             <tr *ngFor="let item of filteredUsers">
               <td data-label="User">
                 <button class="user-link" type="button" (click)="openProfile(item.userId)">
-                  <span class="ob-avatar row-avatar">{{ item.userName[0] | uppercase }}</span>
+                  <span class="ob-avatar row-avatar"><app-avatar [src]="item.avatarUrl" [initials]="(item.userName[0] | uppercase) || ''"></app-avatar></span>
                   <span class="cell-strong">{{ item.userName }}</span>
                 </button>
               </td>
@@ -202,7 +202,7 @@
               </td>
               <td data-label="Author">
                 <span class="author-cell">
-                  <span class="ob-avatar row-avatar">{{ (post.userName || 'U')[0] | uppercase }}</span>
+                  <span class="ob-avatar row-avatar"><app-avatar [src]="post.userAvatarUrl" [initials]="((post.userName || 'U')[0] | uppercase) || ''"></app-avatar></span>
                   {{ post.userName || 'Unknown' }}
                 </span>
               </td>

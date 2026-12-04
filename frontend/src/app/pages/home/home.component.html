@@ -68,6 +68,7 @@
           *ngFor="let blog of blogs"
           [blog]="blog"
           [authorName]="getAuthorName(blog)"
+          [avatarUrl]="blog.userAvatarUrl"
           [thumbnail]="thumbnailByBlog[blog.idBlog || 0] || null"
           [liked]="!!likedByBlog[blog.idBlog || 0]"
           [likeCount]="likeCountByBlog[blog.idBlog || 0] ?? blog.likeCount ?? 0"

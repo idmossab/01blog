@@ -1,6 +1,6 @@
 <article class="blog-card" (click)="onOpen()">
   <header class="blog-meta-row">
-    <span class="ob-avatar blog-author-avatar">{{ getAuthorInitials() }}</span>
+    <span class="ob-avatar blog-author-avatar"><app-avatar [src]="avatarUrl" [initials]="getAuthorInitials()"></app-avatar></span>
     <span class="blog-author">{{ authorName }}</span>
     <span class="dot">·</span>
     <span class="blog-date">{{ dateLabel }}</span>

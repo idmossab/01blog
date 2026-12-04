@@ -1,6 +1,30 @@
 <div class="profile-page">
   <div class="profile-card" *ngIf="!loading; else loadingState">
-    <div class="ob-avatar profile-avatar">{{ user?.firstName?.[0] }}{{ user?.lastName?.[0] }}</div>
+    <div class="avatar-wrap">
+      <div class="ob-avatar profile-avatar">
+        <app-avatar [src]="user?.avatarUrl" [initials]="(user?.firstName?.[0] || '') + (user?.lastName?.[0] || '')"></app-avatar>
+      </div>
+      <ng-container *ngIf="isOwnProfile">
+        <input
+          class="d-none"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          #avatarInput
+          (change)="onAvatarSelected($event)"
+        />
+        <button
+          class="change-photo-btn"
+          type="button"
+          (click)="avatarInput.click()"
+          [disabled]="avatarUploading"
+          [title]="avatarUploading ? 'Uploading...' : 'Change photo'"
+          aria-label="Change photo"
+        >
+          <i class="bi" [class.bi-camera]="!avatarUploading" [class.bi-hourglass-split]="avatarUploading"></i>
+        </button>
+      </ng-container>
+      <div class="avatar-error" *ngIf="avatarError">{{ avatarError }}</div>
+    </div>
 
     <div class="profile-info">
       <h1 class="profile-name">{{ user?.firstName }} {{ user?.lastName }}</h1>
@@ -118,6 +142,7 @@
       *ngFor="let blog of blogs"
       [blog]="blog"
       [authorName]="(user?.firstName || '') + ' ' + (user?.lastName || '')"
+      [avatarUrl]="user?.avatarUrl"
       [thumbnail]="thumbnailByBlog[blog.idBlog || 0] || null"
       [liked]="false"
       [likeCount]="blog.likeCount || 0"
@@ -170,7 +195,7 @@
     <div class="following-list" *ngIf="!followingLoading && !followingError">
       <div class="following-item" *ngFor="let user of followedUsers">
         <button class="following-link following-user" type="button" (click)="openUserProfile(user.userId)">
-          <span class="ob-avatar list-avatar">{{ user.firstName[0] }}{{ user.lastName[0] }}</span>
+          <span class="ob-avatar list-avatar"><app-avatar [src]="user.avatarUrl" [initials]="user.firstName[0] + user.lastName[0]"></app-avatar></span>
           <span class="min-w-0">
             <span class="d-block fw-semibold">{{ user.firstName }} {{ user.lastName }}</span>
             <small class="text-muted">@{{ user.userName }}</small>
@@ -205,7 +230,7 @@
     <div class="following-list" *ngIf="!followersLoading && !followersError">
       <div class="following-item" *ngFor="let user of followerUsers">
         <button class="following-link following-user" type="button" (click)="openUserProfile(user.userId)">
-          <span class="ob-avatar list-avatar">{{ user.firstName[0] }}{{ user.lastName[0] }}</span>
+          <span class="ob-avatar list-avatar"><app-avatar [src]="user.avatarUrl" [initials]="user.firstName[0] + user.lastName[0]"></app-avatar></span>
           <span class="min-w-0">
             <span class="d-block fw-semibold">{{ user.firstName }} {{ user.lastName }}</span>
             <small class="text-muted">@{{ user.userName }}</small>
