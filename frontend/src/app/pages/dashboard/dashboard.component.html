@@ -1,205 +1,319 @@
-<div class="dashboard-wrap">
-  <section class="dashboard-card" *ngIf="!loading; else loadingState">
-    <header class="dashboard-head">
-      <h2>Admin Dashboard</h2>
-      <p>Manage users, blogs, and reports</p>
-    </header>
+<div class="admin-layout">
+  <!-- ========== sidebar ========== -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">
+      <div class="ob-logo"><span class="ob-logo-accent">01</span>Blog</div>
+      <div class="workspace-label">Admin workspace</div>
+    </div>
 
-    <nav class="tabs">
-      <button type="button" [class.active]="tab === 'users'" (click)="tab = 'users'">
-        Users ({{ users.length }})
+    <nav class="side-nav">
+      <button type="button" class="side-item" [class.active]="tab === 'users'" (click)="tab = 'users'">
+        <i class="bi bi-people"></i><span>Users</span>
+        <span class="side-count">{{ users.length }}</span>
       </button>
-      <button type="button" [class.active]="tab === 'posts'" (click)="tab = 'posts'">
-        Blogs ({{ posts.length }})
+      <button type="button" class="side-item" [class.active]="tab === 'posts'" (click)="tab = 'posts'">
+        <i class="bi bi-file-earmark-text"></i><span>Blogs</span>
+        <span class="side-count">{{ posts.length }}</span>
       </button>
-      <button type="button" [class.active]="tab === 'reports'" (click)="tab = 'reports'">
-        Reports ({{ reportsCount }})
+      <button type="button" class="side-item" [class.active]="tab === 'reports'" (click)="tab = 'reports'">
+        <i class="bi bi-flag"></i><span>Reports</span>
+        <span class="side-count">{{ reportsCount }}</span>
       </button>
     </nav>
 
-    <section *ngIf="tab === 'users'" class="panel">
-      <input
-        class="search"
-        type="text"
-        [(ngModel)]="search"
-        placeholder="Search users by name or email..."
-      />
-
-      <div class="table-wrap">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>User</th>
-            <th>Email</th>
-            <th>Blogs</th>
-            <th>Followers</th>
-            <th>Role</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let item of filteredUsers">
-            <td data-label="User">
-              <button class="user-link" type="button" (click)="openProfile(item.userId)">
-                {{ item.userName }}
-              </button>
-            </td>
-            <td data-label="Email">{{ item.email }}</td>
-            <td data-label="Blogs">{{ userPostsCount[item.userId] || 0 }}</td>
-            <td data-label="Followers">{{ followerCountByUser[item.userId] || 0 }}</td>
-            <td data-label="Role">
-              <button
-                class="badge role-action"
-                type="button"
-                [class.admin]="item.role === 'ADMIN'"
-                [disabled]="!canChangeRole(item)"
-                (click)="toggleUserRole(item)"
-              >
-                {{ item.role === 'ADMIN' ? 'Admin' : 'User' }}
-              </button>
-            </td>
-            <td data-label="Status">
-              <span class="badge" [class.active-status]="item.status === 'ACTIVE'" [class.banned]="item.status === 'BANNED'">
-                {{ item.status }}
-              </span>
-            </td>
-            <td class="actions-cell" data-label="Actions">
-              <button
-                class="action"
-                type="button"
-                (click)="toggleUserStatus(item)"
-                [disabled]="item.role === 'ADMIN' || item.userId === user?.userId"
-              >
-                {{ item.status === 'BANNED' ? 'Unban' : 'Ban' }}
-              </button>
-              <button
-                class="action delete-action"
-                type="button"
-                (click)="openDeleteUserModal(item)"
-                [disabled]="item.role === 'ADMIN' || item.userId === user?.userId"
-              >
-                Delete
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="sidebar-bottom">
+      <!-- plain href: this component does not import RouterLink -->
+      <a class="back-link" href="/home"><i class="bi bi-arrow-left"></i>Back to feed</a>
+      <div class="account-row" *ngIf="user">
+        <span class="ob-avatar account-avatar">{{ user.firstName[0] }}{{ user.lastName[0] }}</span>
+        <div class="min-w-0">
+          <div class="account-name">{{ user.firstName }} {{ user.lastName }}</div>
+          <div class="account-role">Admin account</div>
+        </div>
       </div>
-    </section>
+    </div>
+  </aside>
 
-    <section *ngIf="tab === 'posts'" class="panel">
-      <div class="post-filter-row">
-        <select class="post-filter" [(ngModel)]="postAuthorFilter">
-          <option value="ALL">All users</option>
-          <option *ngFor="let option of postAuthorFilters" [value]="option.value">
-            {{ option.label }}
-          </option>
-        </select>
+  <!-- ========== main ========== -->
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <span class="crumb">Workspace</span>
+      <span class="crumb-sep">/</span>
+      <span class="crumb current">{{ tab === 'users' ? 'Users' : tab === 'posts' ? 'Blogs' : 'Reports' }}</span>
+    </div>
+
+    <div class="admin-content" *ngIf="!loading; else loadingState">
+      <header class="page-head">
+        <h1 class="page-title">Admin dashboard</h1>
+        <p class="page-subtitle">Manage your community and keep conversations healthy.</p>
+      </header>
+
+      <div class="stat-grid">
+        <div class="ob-card stat-card">
+          <span class="stat-icon"><i class="bi bi-people"></i></span>
+          <div>
+            <div class="stat-label">Total users</div>
+            <div class="stat-value">{{ users.length }}</div>
+          </div>
+        </div>
+        <div class="ob-card stat-card">
+          <span class="stat-icon"><i class="bi bi-file-earmark-text"></i></span>
+          <div>
+            <div class="stat-label">Total blogs</div>
+            <div class="stat-value">{{ posts.length }}</div>
+          </div>
+        </div>
+        <div class="ob-card stat-card">
+          <span class="stat-icon"><i class="bi bi-flag"></i></span>
+          <div>
+            <div class="stat-label">Open reports</div>
+            <div class="stat-value">{{ reportsCount }}</div>
+          </div>
+        </div>
       </div>
 
-      <div class="table-wrap">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>Blog Title</th>
-            <th>Author</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let post of filteredPosts">
-            <td data-label="Blog Title">
-              <button class="blog-link" type="button" (click)="openBlog(post.idBlog)">
-                {{ post.title }}
-              </button>
-            </td>
-            <td data-label="Author">{{ post.userName || 'Unknown' }}</td>
-            <td data-label="Status">
-              <button
-                class="badge role-action"
-                type="button"
-                [class.active-status]="post.status === 'ACTIVE'"
-                [class.hidden-status]="post.status === 'HIDDEN'"
-                (click)="togglePostStatus(post)"
-              >
-                {{ post.status === 'HIDDEN' ? 'HIDDEN' : 'ACTIVE' }}
-              </button>
-            </td>
-            <td class="actions-cell" data-label="Actions">
-              <button class="action delete-action" type="button" (click)="openDeletePostModal(post)">
-                Delete
-              </button>
-            </td>
-          </tr>
-          <tr *ngIf="!filteredPosts.length">
-            <td colspan="4">No blogs found.</td>
-          </tr>
-        </tbody>
-      </table>
-      </div>
-    </section>
+      <!-- ---------- users ---------- -->
+      <section *ngIf="tab === 'users'" class="ob-card panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">User management</h2>
+            <p class="panel-subtitle">Review accounts, roles and access.</p>
+          </div>
+        </div>
 
-    <section *ngIf="tab === 'reports'" class="panel">
-      <div class="report-filter-row">
-        <select class="report-filter" [(ngModel)]="reportReasonFilter">
-          <option value="ALL">All reasons</option>
-          <option *ngFor="let reason of reportReasonOptions" [value]="reason.value">{{ reason.label }}</option>
-        </select>
-      </div>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <i class="bi bi-search"></i>
+            <input
+              class="form-control search"
+              type="text"
+              [(ngModel)]="search"
+              placeholder="Search users by name or email..."
+            />
+          </div>
+        </div>
 
-      <div class="report-list">
-        <article class="report-item" *ngFor="let report of filteredReports">
-          <div class="report-top">
-            <span class="reason-pill">{{ formatReason(report.reason) }}</span>
-            <div class="report-top-actions" *ngIf="report.blogId">
-              <button
-                class="action"
-                type="button"
-                (click)="openBlog(report.blogId)"
-              >
-                View Blog
-              </button>
-              <button
-                class="action delete-action"
-                type="button"
-                (click)="deleteReportedPost(report)"
-              >
-                Delete Blog
-              </button>
+        <div class="table-wrap">
+        <table class="table admin-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Email</th>
+              <th>Blogs</th>
+              <th>Followers</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of filteredUsers">
+              <td data-label="User">
+                <button class="user-link" type="button" (click)="openProfile(item.userId)">
+                  <span class="ob-avatar row-avatar">{{ item.userName[0] | uppercase }}</span>
+                  <span class="cell-strong">{{ item.userName }}</span>
+                </button>
+              </td>
+              <td data-label="Email" class="cell-muted">{{ item.email }}</td>
+              <td data-label="Blogs">{{ userPostsCount[item.userId] || 0 }}</td>
+              <td data-label="Followers">{{ followerCountByUser[item.userId] || 0 }}</td>
+              <td data-label="Role">
+                <button
+                  class="badge role-action"
+                  type="button"
+                  [class.admin]="item.role === 'ADMIN'"
+                  [disabled]="!canChangeRole(item)"
+                  (click)="toggleUserRole(item)"
+                >
+                  <i class="bi" [class.bi-shield-check]="item.role === 'ADMIN'" [class.bi-person]="item.role !== 'ADMIN'"></i>
+                  {{ item.role === 'ADMIN' ? 'Admin' : 'User' }}
+                </button>
+              </td>
+              <td data-label="Status">
+                <span class="badge" [class.active-status]="item.status === 'ACTIVE'" [class.banned]="item.status === 'BANNED'">
+                  {{ item.status }}
+                </span>
+              </td>
+              <td class="actions-cell" data-label="Actions">
+                <button class="action" type="button" (click)="openProfile(item.userId)">
+                  View<i class="bi bi-box-arrow-up-right"></i>
+                </button>
+                <button
+                  class="action ban-action"
+                  type="button"
+                  (click)="toggleUserStatus(item)"
+                  [disabled]="item.role === 'ADMIN' || item.userId === user?.userId"
+                >
+                  <i class="bi" [class.bi-slash-circle]="item.status !== 'BANNED'" [class.bi-check-circle]="item.status === 'BANNED'"></i>
+                  {{ item.status === 'BANNED' ? 'Unban' : 'Ban' }}
+                </button>
+                <button
+                  class="action icon-action delete-action"
+                  type="button"
+                  (click)="openDeleteUserModal(item)"
+                  [disabled]="item.role === 'ADMIN' || item.userId === user?.userId"
+                  title="Delete"
+                  aria-label="Delete"
+                >
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ---------- blogs ---------- -->
+      <section *ngIf="tab === 'posts'" class="ob-card panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Blog management</h2>
+            <p class="panel-subtitle">Review and manage published content.</p>
+          </div>
+        </div>
+
+        <div class="toolbar toolbar-end">
+          <select class="form-select post-filter" [(ngModel)]="postAuthorFilter">
+            <option value="ALL">All users</option>
+            <option *ngFor="let option of postAuthorFilters" [value]="option.value">
+              {{ option.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+        <table class="table admin-table">
+          <thead>
+            <tr>
+              <th>Blog title</th>
+              <th>Author</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let post of filteredPosts">
+              <td data-label="Blog title">
+                <button class="blog-link" type="button" (click)="openBlog(post.idBlog)">
+                  <span class="doc-icon"><i class="bi bi-file-earmark-text"></i></span>
+                  <span class="cell-strong">{{ post.title }}</span>
+                </button>
+              </td>
+              <td data-label="Author">
+                <span class="author-cell">
+                  <span class="ob-avatar row-avatar">{{ (post.userName || 'U')[0] | uppercase }}</span>
+                  {{ post.userName || 'Unknown' }}
+                </span>
+              </td>
+              <td data-label="Status">
+                <button
+                  class="badge role-action"
+                  type="button"
+                  [class.active-status]="post.status === 'ACTIVE'"
+                  [class.hidden-status]="post.status === 'HIDDEN'"
+                  (click)="togglePostStatus(post)"
+                >
+                  <span class="status-dot"></span>{{ post.status === 'HIDDEN' ? 'Hidden' : 'Active' }}
+                </button>
+              </td>
+              <td class="actions-cell" data-label="Actions">
+                <button class="action" type="button" (click)="openBlog(post.idBlog)">
+                  View<i class="bi bi-box-arrow-up-right"></i>
+                </button>
+                <button class="action icon-action delete-action" type="button" (click)="openDeletePostModal(post)" title="Delete" aria-label="Delete">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="!filteredPosts.length">
+              <td colspan="4" class="empty-cell">No blogs found.</td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- ---------- reports ---------- -->
+      <section *ngIf="tab === 'reports'" class="ob-card panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Reports</h2>
+            <p class="panel-subtitle">Review reported content and take action.</p>
+          </div>
+        </div>
+
+        <div class="toolbar toolbar-end">
+          <select class="form-select report-filter" [(ngModel)]="reportReasonFilter">
+            <option value="ALL">All reasons</option>
+            <option *ngFor="let reason of reportReasonOptions" [value]="reason.value">{{ reason.label }}</option>
+          </select>
+        </div>
+
+        <div class="report-list">
+          <article class="report-item" *ngFor="let report of filteredReports">
+            <div class="report-top">
+              <span class="reason-pill"><i class="bi bi-flag-fill"></i>{{ formatReason(report.reason) }}</span>
+              <div class="report-top-actions" *ngIf="report.blogId">
+                <button
+                  class="action"
+                  type="button"
+                  (click)="openBlog(report.blogId)"
+                >
+                  View Blog<i class="bi bi-box-arrow-up-right"></i>
+                </button>
+                <button
+                  class="action delete-action"
+                  type="button"
+                  (click)="deleteReportedPost(report)"
+                >
+                  <i class="bi bi-trash3"></i>Delete Blog
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div class="report-meta">
-            Reported by {{ report.reporterUserName || 'unknown' }}
-            <span *ngIf="report.createdAt"> • {{ report.createdAt | date:'medium' }}</span>
-          </div>
-
-          <div class="report-content-card" *ngIf="report.blogId; else userReportContent">
-            <button class="blog-link report-blog-link" type="button" (click)="openBlog(report.blogId)">
-              {{ report.blogTitle || 'Open blog details' }}
-            </button>
-            <div class="report-author">{{ report.blogAuthorUserName || 'unknown user' }}</div>
-            <div class="report-content">{{ report.blogContent || report.details || '-' }}</div>
-          </div>
-          <ng-template #userReportContent>
-            <div class="report-content-card">
-              <div class="report-author">User report: {{ report.reportedUserName || 'unknown user' }}</div>
-              <div class="report-content">{{ report.details || '-' }}</div>
+            <div class="report-meta">
+              Reported by <strong>{{ report.reporterUserName || 'unknown' }}</strong>
+              <span *ngIf="report.createdAt"> · {{ report.createdAt | date:'medium' }}</span>
             </div>
-          </ng-template>
-        </article>
-        <div class="text-muted" *ngIf="!filteredReports.length">No reports found.</div>
-      </div>
-    </section>
 
-    <div class="error" *ngIf="error">{{ error }}</div>
-  </section>
+            <div class="report-content-card" *ngIf="report.blogId; else userReportContent">
+              <button class="blog-link report-blog-link" type="button" (click)="openBlog(report.blogId)">
+                {{ report.blogTitle || 'Open blog details' }}
+              </button>
+              <div class="report-author">Post by {{ report.blogAuthorUserName || 'unknown user' }}</div>
+              <div class="report-content">{{ report.blogContent || report.details || '-' }}</div>
+            </div>
+            <ng-template #userReportContent>
+              <div class="report-content-card">
+                <div class="report-author"><i class="bi bi-person me-1"></i>User report: {{ report.reportedUserName || 'unknown user' }}</div>
+                <div class="report-content">{{ report.details || '-' }}</div>
+              </div>
+            </ng-template>
+          </article>
+          <div class="empty-cell" *ngIf="!filteredReports.length">No reports found.</div>
+        </div>
+      </section>
+
+      <!-- ---------- no reports ---------- -->
+      <section class="ob-card clear-card" *ngIf="!reports.length">
+        <span class="clear-icon"><i class="bi bi-shield-check"></i></span>
+        <div class="flex-grow-1">
+          <h3 class="clear-title">No open reports</h3>
+          <p class="clear-text">Your moderation queue is clear.</p>
+        </div>
+        <button class="clear-link" type="button" *ngIf="tab !== 'reports'" (click)="tab = 'reports'">
+          View reports<i class="bi bi-arrow-right"></i>
+        </button>
+      </section>
+
+      <div class="error" *ngIf="error">{{ error }}</div>
+    </div>
+  </main>
 </div>
 
 <ng-template #loadingState>
-  <div class="dashboard-card">
+  <div class="admin-content">
     <div class="loading">Loading dashboard...</div>
   </div>
 </ng-template>
@@ -209,17 +323,17 @@
     <h5>{{ confirmTitle }}</h5>
     <p>{{ confirmMessage }}</p>
     <div class="confirm-actions">
+      <button class="action" type="button" (click)="closeConfirmModal()" [disabled]="confirmActionLoading">
+        Cancel
+      </button>
       <button
-        class="action"
+        class="action confirm-main"
         [class.delete-action]="confirmDanger"
         type="button"
         (click)="confirmAdminAction()"
         [disabled]="confirmActionLoading"
       >
         {{ confirmActionLoading ? 'Processing...' : confirmButtonText }}
-      </button>
-      <button class="action" type="button" (click)="closeConfirmModal()" [disabled]="confirmActionLoading">
-        Cancel
       </button>
     </div>
   </div>
