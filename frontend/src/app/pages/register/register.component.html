@@ -1,82 +1,125 @@
-<div class="container py-5">
-  <div class="row justify-content-center align-items-center min-vh-100">
-    <div class="col-12 col-lg-7">
-      <div class="card shadow-sm">
-        <div class="card-body p-4">
-          <h1 class="h3 mb-3 text-center">Create your 01Blog</h1>
-          <p class="text-center text-muted mb-4">Start documenting your learning milestones.</p>
+<div class="auth-page">
+  <div class="ob-logo auth-logo"><span class="ob-logo-accent">01</span>Blog</div>
 
-          <form (ngSubmit)="submit()">
-            <div class="row">
-              <div class="col-md-6 mb-3">
-                <label class="form-label">First name</label>
-                <input
-                  type="text"
-                  name="firstName"
-                  class="form-control"
-                  [(ngModel)]="firstName"
-                  required
-                />
-              </div>
-              <div class="col-md-6 mb-3">
-                <label class="form-label">Last name</label>
-                <input
-                  type="text"
-                  name="lastName"
-                  class="form-control"
-                  [(ngModel)]="lastName"
-                  required
-                />
-              </div>
-            </div>
+  <div class="auth-grid">
+    <section class="auth-hero">
+      <div class="auth-overline">LEARN. BUILD. SHARE.</div>
+      <h1 class="auth-headline">Your ideas<br />belong here.</h1>
+      <p class="auth-lead">Join a community of students sharing projects, stories and lessons along the way.</p>
+      <ul class="auth-points">
+        <li><i class="bi bi-check-circle"></i>Share what you are building</li>
+        <li><i class="bi bi-check-circle"></i>Learn from other students</li>
+        <li><i class="bi bi-check-circle"></i>Connect with your community</li>
+      </ul>
+    </section>
 
-            <div class="mb-3">
-              <label class="form-label">Username</label>
+    <section class="auth-card">
+      <nav class="auth-tabs">
+        <a class="auth-tab" routerLink="/login">Login</a>
+        <a class="auth-tab active" routerLink="/register">Register</a>
+      </nav>
+
+      <h2 class="auth-title">Create your account</h2>
+      <p class="auth-subtitle">Join 01Blog in a minute.</p>
+
+      <form (ngSubmit)="submit()">
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">First name</label>
+            <div class="auth-input">
+              <i class="bi bi-person"></i>
               <input
                 type="text"
-                name="userName"
+                name="firstName"
                 class="form-control"
-                [(ngModel)]="userName"
+                placeholder="First name"
+                [(ngModel)]="firstName"
                 required
               />
             </div>
-
-            <div class="mb-3">
-              <label class="form-label">Email</label>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Last name</label>
+            <div class="auth-input">
+              <i class="bi bi-person"></i>
               <input
-                type="email"
-                name="email"
+                type="text"
+                name="lastName"
                 class="form-control"
-                [(ngModel)]="email"
+                placeholder="Last name"
+                [(ngModel)]="lastName"
                 required
               />
             </div>
-
-            <div class="mb-3">
-              <label class="form-label">Password</label>
-              <input
-                type="password"
-                name="password"
-                class="form-control"
-                [(ngModel)]="password"
-                minlength="6"
-                required
-              />
-            </div>
-
-            <button class="btn btn-dark w-100" type="submit" [disabled]="loading">
-              {{ loading ? 'Creating...' : 'Register' }}
-            </button>
-
-            <div class="alert alert-danger mt-3" *ngIf="error">{{ error }}</div>
-
-            <p class="text-center mt-3 mb-0">
-              Already have an account?
-              <a routerLink="/login">Sign in</a>
-            </p>
-          </form>
+          </div>
         </div>
-      </div>
-    </div>
+
+        <div class="mb-3">
+          <label class="form-label">Username</label>
+          <div class="auth-input">
+            <i class="bi bi-at"></i>
+            <input
+              type="text"
+              name="userName"
+              class="form-control"
+              placeholder="username"
+              [(ngModel)]="userName"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <div class="auth-input">
+            <i class="bi bi-envelope"></i>
+            <input
+              type="email"
+              name="email"
+              class="form-control"
+              placeholder="you@example.com"
+              [(ngModel)]="email"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Password</label>
+          <div class="auth-input has-toggle">
+            <i class="bi bi-lock"></i>
+            <input
+              #pw
+              type="password"
+              name="password"
+              class="form-control"
+              placeholder="At least 6 characters"
+              [(ngModel)]="password"
+              minlength="6"
+              required
+            />
+            <button
+              class="auth-eye"
+              type="button"
+              (click)="pw.type = pw.type === 'password' ? 'text' : 'password'"
+              [attr.aria-label]="pw.type === 'password' ? 'Show password' : 'Hide password'"
+            >
+              <i class="bi" [class.bi-eye]="pw.type === 'password'" [class.bi-eye-slash]="pw.type !== 'password'"></i>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary w-100 auth-submit" type="submit" [disabled]="loading">
+          {{ loading ? 'Creating...' : 'Register' }}
+        </button>
+
+        <div class="auth-error" *ngIf="error"><i class="bi bi-exclamation-circle"></i>{{ error }}</div>
+
+        <p class="auth-switch">
+          Already have an account?
+          <a routerLink="/login">Log in</a>
+        </p>
+      </form>
+    </section>
   </div>
 </div>
