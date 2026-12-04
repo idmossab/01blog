@@ -4,13 +4,14 @@ Full-stack blogging platform built with **Spring Boot** (backend) and **Angular*
 
 ## Tech Stack
 - Backend: Java 17, Spring Boot 4, Spring Security (JWT), Spring Data JPA, PostgreSQL
-- Frontend: Angular 21, TypeScript, Bootstrap 5
+- Frontend: Angular 21, TypeScript, Bootstrap 5, Bootstrap Icons
 - Build tools: Maven Wrapper, npm
 
 ## Features
 - JWT authentication (register/login)
 - Create, edit, delete blog posts
-- Upload post media (images/videos)
+- Upload post media (up to 5 images/videos per post)
+- Profile pictures
 - Like/unlike posts and comments
 - Follow/unfollow users
 - Report posts/users
@@ -21,7 +22,7 @@ Full-stack blogging platform built with **Spring Boot** (backend) and **Angular*
 - `src/main/java/...` Spring Boot backend (controllers, services, entities, security)
 - `src/main/resources/application.properties` backend config
 - `frontend/` Angular app
-- `uploads/` local uploaded media files served at `/uploads/**`
+- `uploads/` uploaded media files, created at runtime and served at `/uploads/**`
 - `Makefile` convenience commands for DB + backend
 
 ## Prerequisites
@@ -30,20 +31,20 @@ Full-stack blogging platform built with **Spring Boot** (backend) and **Angular*
 - PostgreSQL 15+ (or Docker for the provided DB command)
 
 ## Configuration
-Current backend config is in:
-- `src/main/resources/application.properties`
+The backend config is in `src/main/resources/application.properties`. Set these values before running:
 
-Default values in this repo include:
-- DB URL: `jdbc:postgresql://localhost:5432/blogdb`
-- DB user: `midbenke`
-- DB password: `123456`
-- JWT secret: `change-this-secret-key-please-change-32chars-min`
+| Setting | Example |
+|---------|---------|
+| Database URL | `jdbc:postgresql://localhost:5432/blogdb` |
+| Database user | `your_db_user` |
+| Database password | `your_db_password` |
+| JWT secret | a random string of at least 32 characters |
 
-Update these before production use.
+Use your own values and never commit real passwords or secrets.
 
 ## Run Locally
 
-### 1. Start database
+### 1. Start the database
 Option A: Docker via Makefile
 ```bash
 make db
@@ -51,13 +52,13 @@ make db
 
 Option B: use your own PostgreSQL instance and match `application.properties`.
 
-### 2. Start backend
+### 2. Start the backend
 ```bash
 ./mvnw spring-boot:run
 ```
 Backend runs on `http://localhost:8080`.
 
-### 3. Start frontend
+### 3. Start the frontend
 ```bash
 cd frontend
 npm install
@@ -67,12 +68,12 @@ Frontend runs on `http://localhost:4200`.
 
 ## Build Commands
 
-### Backend
+Backend:
 ```bash
 ./mvnw clean package
 ```
 
-### Frontend
+Frontend:
 ```bash
 cd frontend
 npm run build
@@ -101,18 +102,12 @@ Base URL: `http://localhost:8080`
 - `/api/admin/dashboard/**`
 
 ## Auth Notes
-- The frontend sends JWT using the `Authorization: Bearer <token>` header.
+- The frontend sends the JWT in the `Authorization: Bearer <token>` header.
 - Most endpoints require authentication unless explicitly allowed in `SecurityConfig`.
-
-## CORS
-CORS is configured to allow:
-- `http://localhost:4200`
+- CORS allows `http://localhost:4200`.
 
 ## Useful Makefile Commands
-- `make db` - start Postgres container (`01blogdb`)
-- `make start_db` - start existing DB container
-- `make run` - run backend
-- `make clean` - clean backend build
-
-## License
-No license file is currently defined in this repository.
+- `make db`: start the Postgres container (`01blogdb`)
+- `make start_db`: start the existing DB container
+- `make run`: run the backend
+- `make clean`: clean the backend build
